@@ -1,0 +1,1886 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiPRO · Detalles de diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amarillo: #FFEE00;
+    --negro: #000000;
+    --gris-80: #414141;
+    --gris-60: #717171;
+    --gris-40: #929292;
+    --gris-20: #D0D0D0;
+    --gris-8: #ECECEC;
+    --gris-3: #F6F6F5;
+    --rojo: #E05263;
+    --azul: #336DD0;
+    --oro: #8A7A00;
+    --texto: 'Helvetica Neue LT Std', Helvetica, Arial, sans-serif;
+    --titulo: 'Bebas Neue', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--gris-3);
+    color: var(--negro);
+    font-family: var(--texto);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .hoja {
+    max-width: 920px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 56px 64px 96px;
+  }
+
+  h1, h2, h3 { font-family: var(--titulo); text-transform: uppercase; letter-spacing: 1px; font-weight: 400; }
+  h1 { font-size: 46px; line-height: 1.05; margin: 0 0 8px; }
+  h1 + p, h1 + table { margin-top: 24px; }
+  h2 {
+    font-size: 30px;
+    margin: 64px 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--amarillo);
+  }
+  h3 { font-size: 21px; margin: 40px 0 12px; }
+  h4 { font-family: var(--texto); font-size: 15px; font-weight: 600; margin: 24px 0 8px; }
+
+  p { margin: 0 0 14px; }
+  a { color: var(--azul); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  strong { font-weight: 600; }
+
+  hr { border: 0; border-top: 1px solid var(--gris-8); margin: 48px 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+    font-size: 13.5px;
+    page-break-inside: auto;
+  }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--gris-8);
+  }
+  th {
+    background: var(--gris-3);
+    font-weight: 600;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--gris-80);
+    border-bottom: 1px solid var(--gris-20);
+  }
+  tr:last-child td { border-bottom: 1px solid var(--gris-20); }
+  td code, th code, li code, p code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+    background: var(--gris-3);
+    border: 1px solid var(--gris-8);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  pre {
+    background: var(--negro);
+    color: #fff;
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  pre code { background: none; border: 0; padding: 0; color: inherit; }
+
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+  li { margin: 4px 0; }
+  li input[type=checkbox] { margin-right: 6px; }
+
+  blockquote {
+    margin: 16px 0;
+    padding: 12px 18px;
+    background: var(--gris-3);
+    border-left: 4px solid var(--gris-20);
+    border-radius: 0 8px 8px 0;
+    color: var(--gris-80);
+  }
+
+  img {
+    display: block;
+    width: 320px;
+    max-width: 100%;
+    border: 1px solid var(--gris-20);
+    border-radius: 12px;
+    margin: 8px 0 8px;
+  }
+
+  /* Capturas con los números al margen: necesitan más ancho para que el
+     número se lea. Se marcan en el Markdown con {: .numerada }. */
+  img.numerada {
+    width: 460px;
+    border: 0;
+    border-radius: 0;
+  }
+  /* Recortes anchos y bajos (un encabezado, una fila): ocupan todo el
+     ancho, que es lo único que los deja leer. */
+  img.detalle {
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+  /* El ícono dibujado adentro de una celda de tabla. */
+  img.ico {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    vertical-align: middle;
+  }
+  /* La muestra real de un chip de estado, adentro de una celda. */
+  img.chip {
+    display: inline-block;
+    width: auto;
+    height: 28px;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    vertical-align: middle;
+  }
+  /* Láminas (la hoja de íconos): ocupan el ancho de la caja de texto. */
+  img.lamina {
+    width: 100%;
+    border: 1px solid var(--gris-8);
+    border-radius: 12px;
+  }
+
+  /* Los avisos "Pendiente de definición" e "Inconsistencia detectada" se
+     marcan solos: el Markdown ya los escribe con un signo al inicio. */
+  .aviso {
+    background: rgba(255, 238, 0, 0.12);
+    border-left: 4px solid var(--amarillo);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 16px 0;
+  }
+  .aviso p { margin: 0; }
+
+  @media print {
+    body { background: #fff; }
+    .hoja { max-width: none; padding: 0; }
+    /* Nada se empuja de página: las tablas cortan entre filas y solo las
+       imágenes y los avisos se mantienen enteros. Con break-inside: avoid en
+       las tablas quedaban páginas casi vacías. */
+    table, pre, thead, tbody, img { break-inside: auto; page-break-inside: auto; }
+    tr, .aviso { break-inside: avoid; page-break-inside: avoid; }
+    thead { display: table-row-group; }
+    p, li { orphans: 2; widows: 2; }
+    h1, h2, h3, h4 { break-after: auto; page-break-after: auto; }
+    h2 { margin-top: 32px; }
+    h3 { margin-top: 24px; }
+    hr { margin: 24px 0; }
+    /* Las capturas pueden cortarse en el corte de página y seguir en la
+       siguiente. Es lo que evita las páginas medio vacías. Sin radio, para
+       que el corte no parezca un error de render. */
+    img { width: 220px; border-radius: 0; }
+    img.numerada { width: 360px; }
+    img.detalle { width: 100%; }
+    img.lamina { width: 100%; }
+    img.ico { width: 18px; height: 18px; }
+    img.chip { width: auto; height: 26px; }
+    a { color: var(--negro); }
+  }
+  @page { margin: 16mm 14mm; size: A4; }
+
+  @media (max-width: 720px) {
+    .hoja { padding: 32px 20px 64px; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 24px; }
+    table { font-size: 12.5px; }
+    th, td { padding: 7px 8px; }
+  }
+</style>
+</head>
+<body>
+<main class="hoja">
+<h1>MiPRO · Detalles de diseño</h1>
+<h2>Navegación del catálogo de servicios · HU por numerar</h2>
+<p>04-12-2026</p>
+<p>Implementación para el app: los tres niveles del catálogo, la flecha de
+retroceso y el sistema visual de las listas.</p>
+<p><strong>App publicada:</strong> <a href="https://app-mipro-refinamiento-diciembre.vercel.app/#/catalogo">https://app-mipro-refinamiento-diciembre.vercel.app/#/catalogo</a></p>
+<p><strong>Cómo leerlo.</strong> Cada número al margen de una captura es una fila de la tabla
+que viene abajo. Las medidas están tomadas del código y del DOM a 390 px, no
+son propuestas. Cuando este documento y el código no coincidan, manda el
+código.</p>
+<table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Qué hay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01 · Sistema visual</td>
+<td>Tipografía, color, espaciado, íconos y los componentes que usan los tres niveles</td>
+</tr>
+<tr>
+<td>02 · Navegación</td>
+<td>Las rutas de cada nivel y a dónde lleva la flecha</td>
+</tr>
+<tr>
+<td>03 · Pantallas</td>
+<td>Una captura numerada por nivel, con su tabla, más los dos componentes de fila en detalle</td>
+</tr>
+<tr>
+<td>04 · Contenido</td>
+<td>De dónde sale cada número y cada texto, y qué falta cerrar con negocio</td>
+</tr>
+</tbody>
+</table>
+<div class="aviso"><p>⚠️ <strong>Esta HU todavía no tiene número.</strong> Las dos anteriores son HU-1594
+(teclado en el acceso) y HU-1595. En cuanto esté el número va en el título y
+en el nombre del archivo.</p></div>
+<hr />
+<h1>01 · Sistema visual</h1>
+<h2>1.1 Tipografía</h2>
+<p>Dos fuentes. <strong>Bebas Neue</strong> en mayúsculas para el título de pantalla y para
+el nombre de la categoría. <strong>Helvetica Neue LT Std</strong> para todo lo demás, con
+Arial de respaldo. Tamaños en px, sin escalado propio: siguen el ajuste del
+sistema.</p>
+<p>Los nombres de la primera columna son <strong>de este documento</strong>, para poder
+citarlos en las tablas. Hoy no existen como estilos con nombre: el tamaño se
+escribe en cada lugar.</p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>Muestra</th>
+<th>Fuente</th>
+<th>Tamaño</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>titulo/pantalla</code></td>
+<td>SERVICIOS</td>
+<td>Bebas Neue 400, mayúsculas, interletra 1</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>titulo/contador</code></td>
+<td>9 categorías</td>
+<td>Helvetica 400</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>rotulo/seccion</code></td>
+<td>Explora por categoría</td>
+<td>Helvetica 400</td>
+<td>13</td>
+</tr>
+<tr>
+<td><code>fila/categoria</code></td>
+<td>INSTALACIÓN</td>
+<td>Bebas Neue 400, mayúsculas, interletra 1</td>
+<td>17 / 21</td>
+</tr>
+<tr>
+<td><code>fila/tipo</code></td>
+<td>Instalación de línea blanca</td>
+<td>Helvetica 500</td>
+<td>15 / 20</td>
+</tr>
+<tr>
+<td><code>fila/cantidad</code></td>
+<td>165 servicios</td>
+<td>Helvetica 400</td>
+<td>12 / 17</td>
+</tr>
+<tr>
+<td><code>tarjeta/nombre</code></td>
+<td>Aire acondicionado de 18,000 - 24,000 BTU</td>
+<td>Helvetica 500</td>
+<td>14 / 19</td>
+</tr>
+<tr>
+<td><code>tarjeta/descripcion</code></td>
+<td>Servicio de aire acondicionado, dentro de…</td>
+<td>Helvetica 400</td>
+<td>12 / 17</td>
+</tr>
+<tr>
+<td><code>tarjeta/precio</code></td>
+<td>Desde</td>
+<td>Helvetica 400</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>tarjeta/monto</code></td>
+<td>$140</td>
+<td>Helvetica 700</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>tarjeta/badge</code></td>
+<td>Requiere inspección</td>
+<td>Helvetica 500</td>
+<td>14 / 18</td>
+</tr>
+<tr>
+<td><code>campo/busqueda</code></td>
+<td>¿Qué servicio necesitas?</td>
+<td>Helvetica 400</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>vacio/titulo</code></td>
+<td>No encontramos «lavadra»</td>
+<td>Helvetica 500</td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>vacio/ayuda</code></td>
+<td>Prueba con otras palabras</td>
+<td>Helvetica 400</td>
+<td>13 / 19</td>
+</tr>
+<tr>
+<td><code>boton</code></td>
+<td>Ver listado completo</td>
+<td>Helvetica 500</td>
+<td>14</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Bebas Neue nunca lleva el texto en mayúsculas en el dato.</strong> El nombre de la
+categoría se guarda como «Instalación» y la fuente lo dibuja en caja alta. Es
+importante para quien busque por texto: en el DOM dice <code>Instalación</code>.</p>
+<h2>1.2 Color</h2>
+<h3>Diccionario de colores</h3>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--primary-yellow</code></td>
+<td><code>#FFEE00</code></td>
+</tr>
+<tr>
+<td><code>--primary-black</code></td>
+<td><code>#000000</code></td>
+</tr>
+<tr>
+<td><code>--primary-white</code></td>
+<td><code>#FFFFFF</code></td>
+</tr>
+<tr>
+<td><code>--card</code></td>
+<td><code>#FFFFFF</code></td>
+</tr>
+<tr>
+<td><code>--gray-80</code></td>
+<td><code>#414141</code></td>
+</tr>
+<tr>
+<td><code>--gray-60</code></td>
+<td><code>#717171</code></td>
+</tr>
+<tr>
+<td><code>--gray-40</code></td>
+<td><code>#929292</code></td>
+</tr>
+<tr>
+<td><code>--gray-20</code></td>
+<td><code>#D0D0D0</code></td>
+</tr>
+<tr>
+<td><code>--gray-8</code></td>
+<td><code>#ECECEC</code></td>
+</tr>
+<tr>
+<td><code>--gray-3</code></td>
+<td><code>#F6F6F5</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Para qué se usa cada uno</h3>
+<table>
+<thead>
+<tr>
+<th>Color</th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--primary-black</code></td>
+<td>Texto principal, fondo del sello de categoría, fondo del cuadro de «sin resultados»</td>
+</tr>
+<tr>
+<td><code>--primary-yellow</code></td>
+<td>El glifo del sello, sobre negro. Fondo del botón de «sin resultados». Borde del buscador con texto escrito</td>
+</tr>
+<tr>
+<td><code>--gray-60</code></td>
+<td>Contadores, descripciones, rótulo de sección, lupa</td>
+</tr>
+<tr>
+<td><code>--gray-40</code></td>
+<td>La flecha <code>&gt;</code> de avanzar de nivel</td>
+</tr>
+<tr>
+<td><code>--gray-20</code></td>
+<td>Borde del botón Volver. Fondo del círculo que borra la búsqueda</td>
+</tr>
+<tr>
+<td><code>--gray-8</code></td>
+<td>Borde del contenedor de lista, separador entre filas, fondo de la miniatura sin foto</td>
+</tr>
+<tr>
+<td><code>--gray-3</code></td>
+<td>Fondo del buscador. Fondo de una fila mientras se toca</td>
+</tr>
+</tbody>
+</table>
+<p><strong>El amarillo no se usa como color de texto.</strong> Sobre blanco no da contraste.
+En esta pantalla aparece solo como fondo (el sello, el botón) o como borde.</p>
+<div class="aviso"><p>⚠️ <strong>El badge de inspección es el único amarillo translúcido de la pantalla:</strong>
+<code>rgba(255, 238, 0, 0.18)</code> con borde <code>rgba(0, 0, 0, 0.08)</code>. No está
+tokenizado, se escribe a mano en la fila. Es el mismo caso que los otros dos
+avisos amarillos de la app y entra en el pendiente de tokenizar.</p></div>
+<h2>1.3 Espaciado y medidas</h2>
+<h3>Márgenes de pantalla</h3>
+<table>
+<thead>
+<tr>
+<th>Zona</th>
+<th>Medida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Margen lateral, en todo</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Encabezado, arriba</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Encabezado, abajo</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Contenido, arriba</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Contenido, abajo</td>
+<td>32 más el alto de la barra inferior</td>
+</tr>
+</tbody>
+</table>
+<h3>Rellenos</h3>
+<p>Altos medidos en el DOM a 390 px, con el zoom del navegador en 1.</p>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Relleno</th>
+<th>Alto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Encabezado completo</td>
+<td>20 / 24 / 12</td>
+<td><strong>130</strong> en los niveles 1 y 3, que llevan buscador · <strong>76</strong> en el nivel 2, que no</td>
+</tr>
+<tr>
+<td>Botón Volver</td>
+<td>—</td>
+<td>44 × 44</td>
+</tr>
+<tr>
+<td>Buscador</td>
+<td>8 / 14</td>
+<td>44</td>
+</tr>
+<tr>
+<td>Fila de categoría</td>
+<td>12 / 16</td>
+<td><strong>65</strong> (mínimo declarado 64)</td>
+</tr>
+<tr>
+<td>Fila de tipo</td>
+<td>12 / 16</td>
+<td><strong>62</strong> con el nombre en una línea · <strong>82</strong> con dos (mínimo declarado 56)</td>
+</tr>
+<tr>
+<td>Tarjeta de servicio</td>
+<td>12 / 16</td>
+<td><strong>161</strong> con badge · <strong>121</strong> sin badge</td>
+</tr>
+<tr>
+<td>Badge de inspección</td>
+<td>6 / 10</td>
+<td>32</td>
+</tr>
+</tbody>
+</table>
+<h3>Radios</h3>
+<table>
+<thead>
+<tr>
+<th>Radio</th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14</td>
+<td>El contenedor de la lista</td>
+</tr>
+<tr>
+<td>12</td>
+<td>El cuadro de «sin resultados» y su botón</td>
+</tr>
+<tr>
+<td>10</td>
+<td>El botón Volver, el buscador, el sello de categoría, la miniatura</td>
+</tr>
+<tr>
+<td>8</td>
+<td>El badge. La esquina superior izquierda del sello de la miniatura</td>
+</tr>
+</tbody>
+</table>
+<h3>Bordes y líneas</h3>
+<table>
+<thead>
+<tr>
+<th>Línea</th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 <code>--gray-20</code></td>
+<td>Borde del botón Volver</td>
+</tr>
+<tr>
+<td>1 <code>--gray-8</code></td>
+<td>Borde del contenedor de lista y del buscador</td>
+</tr>
+<tr>
+<td>1 <code>--gray-8</code></td>
+<td>Separador entre filas. <strong>Solo entre dos filas</strong>: la primera lleva un borde transparente del mismo grosor, para que no salte un píxel</td>
+</tr>
+<tr>
+<td>1 <code>--primary-yellow</code></td>
+<td>Borde del buscador cuando hay texto escrito</td>
+</tr>
+</tbody>
+</table>
+<h3>Sombras</h3>
+<table>
+<thead>
+<tr>
+<th>Sombra</th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0 2px 10px rgba(0,0,0,0.05)</code></td>
+<td>El encabezado, que queda fijo arriba al desplazar</td>
+</tr>
+<tr>
+<td><code>0 1px 2px rgba(0,0,0,0.04)</code></td>
+<td>El contenedor de la lista</td>
+</tr>
+</tbody>
+</table>
+<h3>Lo que no se usa</h3>
+<ul>
+<li><strong>Ni una sola flecha dibujada con texto.</strong> La <code>&gt;</code> de las filas es el ícono
+  04, no el carácter.</li>
+<li><strong>Ningún margen manual para separar bloques.</strong> Todo con <code>gap</code>.</li>
+<li><strong>Ningún alto fijo en las filas de categoría y de tipo</strong>: llevan alto
+  mínimo, así un nombre de dos líneas crece sin romper nada. La tarjeta de
+  servicio es la excepción y se explica en 1.6.</li>
+</ul>
+<h2>1.4 Estados de los controles</h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Reposo</th>
+<th>Al tocar</th>
+<th>Foco</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Botón Volver</td>
+<td>Borde <code>--gray-20</code> sobre blanco</td>
+<td>Opacidad 80 %</td>
+<td>El del sistema</td>
+</tr>
+<tr>
+<td>Fila de categoría, de tipo y tarjeta</td>
+<td>Transparente</td>
+<td>Fondo <code>--gray-3</code></td>
+<td>El del sistema</td>
+</tr>
+<tr>
+<td>Buscador</td>
+<td>Borde <code>--gray-8</code></td>
+<td>—</td>
+<td>Borde <code>--primary-yellow</code> cuando hay texto</td>
+</tr>
+<tr>
+<td>Botón de «sin resultados»</td>
+<td>Amarillo</td>
+<td>Escala 99 %</td>
+<td>El del sistema</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ninguna de las tres listas tiene estado deshabilitado,</strong> y ninguna tiene
+estado vacío propio: hoy las nueve categorías y todos los tipos traen al
+menos un artículo. ⚠️ <strong>La pantalla no filtra una categoría vacía</strong>: si el
+PIM deja una en cero, se va a ver con «0 servicios». Está en los pendientes
+de la parte 04.</p>
+<h2>1.5 Íconos</h2>
+<p>Los 19 íconos de esta entrega son <strong>assets propios</strong>: un archivo SVG por
+ícono, en <strong><code>docs/iconos-catalogo/</code></strong>, más la versión con el sello negro en
+<code>docs/iconos-catalogo/sello/</code>.</p>
+<p>Cada archivo suelto va a <strong>24 × 24, trazo 2 y color heredado</strong>. El tamaño y
+el color de cada uso están más abajo, en la tabla de usos: el mismo archivo
+sirve para el negro del encabezado y para el amarillo del sello.</p>
+<p><img alt="Íconos de la entrega, numerados" class="lamina" src="capturas-hu-catalogo/iconos.svg" /></p>
+<h3>Navegación</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ícono</th>
+<th>Nombre</th>
+<th>Archivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><img class="ico" src="iconos-catalogo/01-arrow-left.svg" alt="ArrowLeft"></td>
+<td><code>ArrowLeft</code></td>
+<td><code>01-arrow-left.svg</code></td>
+</tr>
+<tr>
+<td>02</td>
+<td><img class="ico" src="iconos-catalogo/02-chevron-right.svg" alt="ChevronRight"></td>
+<td><code>ChevronRight</code></td>
+<td><code>02-chevron-right.svg</code></td>
+</tr>
+<tr>
+<td>03</td>
+<td><img class="ico" src="iconos-catalogo/03-search.svg" alt="Search"></td>
+<td><code>Search</code></td>
+<td><code>03-search.svg</code></td>
+</tr>
+<tr>
+<td>04</td>
+<td><img class="ico" src="iconos-catalogo/04-search-x.svg" alt="SearchX"></td>
+<td><code>SearchX</code></td>
+<td><code>04-search-x.svg</code></td>
+</tr>
+<tr>
+<td>05</td>
+<td><img class="ico" src="iconos-catalogo/05-x.svg" alt="X"></td>
+<td><code>X</code></td>
+<td><code>05-x.svg</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Los nueve de categoría</h3>
+<p>Uno por categoría, en el orden en que la pantalla las lista. <strong>La categoría
+no elige su ícono en la pantalla</strong>: sale de un mapa único
+(<code>ICONO_CATEGORIA</code>), y por eso la misma categoría se ve igual acá, en el
+historial y en cualquier listado que la nombre.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ícono</th>
+<th>Sello</th>
+<th>Nombre</th>
+<th>Categoría</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>06</td>
+<td><img class="ico" src="iconos-catalogo/06-wrench.svg" alt="Wrench"></td>
+<td><img class="chip" src="iconos-catalogo/sello/06-wrench.svg" alt=""></td>
+<td><code>Wrench</code></td>
+<td>Instalación</td>
+</tr>
+<tr>
+<td>07</td>
+<td><img class="ico" src="iconos-catalogo/07-settings.svg" alt="Settings"></td>
+<td><img class="chip" src="iconos-catalogo/sello/07-settings.svg" alt=""></td>
+<td><code>Settings</code></td>
+<td>Mantenimiento</td>
+</tr>
+<tr>
+<td>08</td>
+<td><img class="ico" src="iconos-catalogo/08-hammer.svg" alt="Hammer"></td>
+<td><img class="chip" src="iconos-catalogo/sello/08-hammer.svg" alt=""></td>
+<td><code>Hammer</code></td>
+<td>Reparación</td>
+</tr>
+<tr>
+<td>09</td>
+<td><img class="ico" src="iconos-catalogo/09-bug.svg" alt="Bug"></td>
+<td><img class="chip" src="iconos-catalogo/sello/09-bug.svg" alt=""></td>
+<td><code>Bug</code></td>
+<td>Fumigación</td>
+</tr>
+<tr>
+<td>10</td>
+<td><img class="ico" src="iconos-catalogo/10-sparkles.svg" alt="Sparkles"></td>
+<td><img class="chip" src="iconos-catalogo/sello/10-sparkles.svg" alt=""></td>
+<td><code>Sparkles</code></td>
+<td>Limpieza</td>
+</tr>
+<tr>
+<td>11</td>
+<td><img class="ico" src="iconos-catalogo/11-paintbrush.svg" alt="Paintbrush"></td>
+<td><img class="chip" src="iconos-catalogo/sello/11-paintbrush.svg" alt=""></td>
+<td><code>Paintbrush</code></td>
+<td>Pintura</td>
+</tr>
+<tr>
+<td>12</td>
+<td><img class="ico" src="iconos-catalogo/12-armchair.svg" alt="Armchair"></td>
+<td><img class="chip" src="iconos-catalogo/sello/12-armchair.svg" alt=""></td>
+<td><code>Armchair</code></td>
+<td>Mobiliario</td>
+</tr>
+<tr>
+<td>13</td>
+<td><img class="ico" src="iconos-catalogo/13-leaf.svg" alt="Leaf"></td>
+<td><img class="chip" src="iconos-catalogo/sello/13-leaf.svg" alt=""></td>
+<td><code>Leaf</code></td>
+<td>Jardinería</td>
+</tr>
+<tr>
+<td>14</td>
+<td><img class="ico" src="iconos-catalogo/14-truck.svg" alt="Truck"></td>
+<td><img class="chip" src="iconos-catalogo/sello/14-truck.svg" alt=""></td>
+<td><code>Truck</code></td>
+<td>Mudanza</td>
+</tr>
+</tbody>
+</table>
+<h3>Los cinco de tipo de servicio</h3>
+<p>Aparecen <strong>solo en el sello de 22 de la miniatura</strong>, en el nivel 3, y solo
+en los SKU que están vinculados a un servicio enriquecido. Los demás SKU
+llevan ahí el ícono de su categoría, de la tabla de arriba.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ícono</th>
+<th>Sello</th>
+<th>Nombre</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15</td>
+<td><img class="ico" src="iconos-catalogo/15-wind.svg" alt="Wind"></td>
+<td><img class="chip" src="iconos-catalogo/sello/15-wind.svg" alt=""></td>
+<td><code>Wind</code></td>
+<td>Aire acondicionado</td>
+</tr>
+<tr>
+<td>16</td>
+<td><img class="ico" src="iconos-catalogo/16-fan.svg" alt="Fan"></td>
+<td><img class="chip" src="iconos-catalogo/sello/16-fan.svg" alt=""></td>
+<td><code>Fan</code></td>
+<td>Ventilación</td>
+</tr>
+<tr>
+<td>17</td>
+<td><img class="ico" src="iconos-catalogo/17-zap.svg" alt="Zap"></td>
+<td><img class="chip" src="iconos-catalogo/sello/17-zap.svg" alt=""></td>
+<td><code>Zap</code></td>
+<td>Electricidad</td>
+</tr>
+<tr>
+<td>18</td>
+<td><img class="ico" src="iconos-catalogo/18-droplets.svg" alt="Droplets"></td>
+<td><img class="chip" src="iconos-catalogo/sello/18-droplets.svg" alt=""></td>
+<td><code>Droplets</code></td>
+<td>Plomería</td>
+</tr>
+<tr>
+<td>19</td>
+<td><img class="ico" src="iconos-catalogo/19-flame.svg" alt="Flame"></td>
+<td><img class="chip" src="iconos-catalogo/sello/19-flame.svg" alt=""></td>
+<td><code>Flame</code></td>
+<td>Gas</td>
+</tr>
+</tbody>
+</table>
+<p><strong>El número manda.</strong> Es el mismo en la lámina, en el nombre del archivo y en
+la columna «Icono» de las tablas de la Parte 03. Un ícono se pide por su
+número, no por su descripción.</p>
+<p><strong>Los archivos son la fuente.</strong> Los dibujos se leen de <code>lucide-react</code>, del
+mismo paquete y la misma versión que compila la app
+(<code>node docs/iconos-catalogo.mjs</code>). Si la librería cambia de versión, la
+lámina y los archivos cambian con ella.</p>
+<h3>Tamaño y trazo</h3>
+<table>
+<thead>
+<tr>
+<th>Trazo</th>
+<th>Dónde</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.2</td>
+<td>El glifo de 12 del sello de la miniatura</td>
+<td>A ese cuerpo, con trazo 2 se desarma sobre el negro</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Todo lo demás</td>
+<td>Es el trazo base</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Ícono</th>
+<th>#</th>
+<th>Dónde se ve</th>
+<th>Tamaño</th>
+<th>Trazo</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img class="ico" src="iconos-catalogo/01-arrow-left.svg" alt="ArrowLeft"></td>
+<td>01 <code>ArrowLeft</code></td>
+<td>Volver, en el encabezado de los tres niveles</td>
+<td>20</td>
+<td>2</td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td><img class="ico" src="iconos-catalogo/02-chevron-right.svg" alt="ChevronRight"></td>
+<td>02 <code>ChevronRight</code></td>
+<td>Avanzar, al final de cada fila de los tres niveles</td>
+<td>18</td>
+<td>2</td>
+<td><code>--gray-40</code></td>
+</tr>
+<tr>
+<td><img class="ico" src="iconos-catalogo/03-search.svg" alt="Search"></td>
+<td>03 <code>Search</code></td>
+<td>Dentro del buscador, niveles 1 y 3</td>
+<td>18</td>
+<td>2</td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td><img class="ico" src="iconos-catalogo/05-x.svg" alt="X"></td>
+<td>05 <code>X</code></td>
+<td>Borrar la búsqueda, dentro del círculo de 20</td>
+<td>12</td>
+<td>2.5</td>
+<td><code>--gray-80</code></td>
+</tr>
+<tr>
+<td><img class="ico" src="iconos-catalogo/04-search-x.svg" alt="SearchX"></td>
+<td>04 <code>SearchX</code></td>
+<td>Cuadro de «sin resultados», dentro del cuadrado negro de 48</td>
+<td>24</td>
+<td>2</td>
+<td><code>--primary-yellow</code></td>
+</tr>
+<tr>
+<td><img class="chip" src="iconos-catalogo/sello/06-wrench.svg" alt=""></td>
+<td>06 a 14</td>
+<td>Sello de la fila de categoría, nivel 1</td>
+<td>19 en un cuadrado de 40</td>
+<td>2</td>
+<td><code>--primary-yellow</code> sobre <code>--primary-black</code></td>
+</tr>
+<tr>
+<td><img class="chip" src="iconos-catalogo/sello/15-wind.svg" alt=""></td>
+<td>06 a 19</td>
+<td>Sello de la miniatura, nivel 3, <strong>cuando el SKU tiene foto</strong></td>
+<td>12 en un cuadrado de 22</td>
+<td>2.2</td>
+<td><code>--primary-yellow</code> sobre <code>--primary-black</code></td>
+</tr>
+<tr>
+<td><img class="ico" src="iconos-catalogo/15-wind.svg" alt="Wind"></td>
+<td>06 a 19</td>
+<td>El mismo lugar, <strong>cuando el SKU no tiene foto</strong>: el ícono reemplaza a la miniatura</td>
+<td>24</td>
+<td>2</td>
+<td><code>--gray-60</code> sobre <code>--gray-8</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>El nivel 2 no tiene ningún ícono propio</strong>, solo la flecha de avanzar. Es
+deliberado: un tipo de servicio no tiene un símbolo que lo distinga de los
+otros siete de su categoría, y poner el de la categoría en las ocho filas
+repite el mismo dibujo ocho veces sin informar nada.</p>
+<h2>1.6 Componentes</h2>
+<p>Controles que usan dos o más niveles.</p>
+<h3>Encabezado</h3>
+<p>Igual en los tres niveles: <strong>el mismo componente, con otro texto</strong>. Es lo que
+hace que la flecha esté siempre en el mismo lugar.</p>
+<table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Medida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alto</td>
+<td>130 con buscador (niveles 1 y 3) · 76 sin él (nivel 2)</td>
+</tr>
+<tr>
+<td>Posición</td>
+<td>Fijo arriba al desplazar, con sombra <code>0 2px 10px rgba(0,0,0,0.05)</code></td>
+</tr>
+<tr>
+<td>Botón Volver</td>
+<td>44 × 44, radio 10, borde 1 <code>--gray-20</code>, ícono 01 de 20</td>
+</tr>
+<tr>
+<td>Separación botón ↔ título</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Título</td>
+<td><code>titulo/pantalla</code>, se corta con <code>…</code> si no entra</td>
+</tr>
+<tr>
+<td>Contador</td>
+<td><code>titulo/contador</code>, <strong>nunca se corta</strong>: el que cede es el título</td>
+</tr>
+<tr>
+<td>Alineación</td>
+<td>Las dos líneas de texto comparten la línea base, con 8 entre ellas</td>
+</tr>
+</tbody>
+</table>
+<h3>Contenedor de lista</h3>
+<p>Las tres listas van dentro de la misma caja: borde 1 <code>--gray-8</code>, radio 14,
+fondo <code>--card</code>, sombra <code>0 1px 2px rgba(0,0,0,0.04)</code> y recorte en los bordes,
+para que la primera y la última fila respeten la curva.</p>
+<h3>Buscador</h3>
+<table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Medida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alto</td>
+<td>44, radio 10, fondo <code>--gray-3</code></td>
+</tr>
+<tr>
+<td>Borde</td>
+<td>1 <code>--gray-8</code> vacío · 1 <code>--primary-yellow</code> con texto</td>
+</tr>
+<tr>
+<td>Relleno</td>
+<td>8 / 14, con 8 entre ícono, campo y botón</td>
+</tr>
+<tr>
+<td>Ícono</td>
+<td>03 de 18, <code>--gray-60</code></td>
+</tr>
+<tr>
+<td>Botón de borrar</td>
+<td>Círculo de 20 <code>--gray-20</code> con el ícono 05 de 12. <strong>Solo con texto escrito</strong></td>
+</tr>
+<tr>
+<td>Teclado</td>
+<td><code>enterKeyHint="search"</code>, tipo <code>search</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>El buscador del nivel 1 y el del nivel 3 no hacen lo mismo.</strong> El del nivel
+1 busca en todo el catálogo y devuelve servicios agrupados por categoría. El
+del nivel 3 filtra dentro de los servicios de ese tipo. Los dos devuelven
+servicios: nunca categorías ni tipos.</p>
+<h3>Fila de categoría, fila de tipo y tarjeta de servicio</h3>
+<p>Las tres son un botón de ancho completo, con <code>padding: 12 / 16</code>, el
+separador de 1 <code>--gray-8</code> arriba (salvo la primera) y la flecha 02 al final.
+Lo que cambia es el contenido, y está en la parte 03.</p>
+<div class="aviso"><p>⚠️ <strong>La tarjeta de servicio tiene tres altos reservados por dentro</strong>: 38 para
+el nombre, 34 para la descripción y 20 para el precio. Es a propósito, para
+que todas las tarjetas del listado midan lo mismo con textos cortos y
+largos. Las filas de categoría y de tipo <strong>no</strong> lo hacen: ahí el alto crece
+con el contenido.</p></div>
+<hr />
+<h1>02 · Navegación</h1>
+<p>Los tres niveles son <strong>la misma ruta</strong>. Lo que cambia es la query: sin
+parámetros se ven las categorías, con <code>cat</code> los tipos de esa categoría, y
+con <code>cat</code> y <code>sub</code> los servicios de ese tipo.</p>
+<table>
+<thead>
+<tr>
+<th>Nivel</th>
+<th>Ruta</th>
+<th>Qué se ve</th>
+<th>En esta entrega</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>/catalogo</code></td>
+<td>Las 9 categorías</td>
+<td>3.1</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>/catalogo?cat=Instalación</code></td>
+<td>Los tipos de esa categoría</td>
+<td>3.2</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>/catalogo?cat=Instalación&amp;sub=instalacion-de-linea-blanca</code></td>
+<td>Los servicios de ese tipo</td>
+<td>3.3</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>/catalogo?q=aire</code></td>
+<td>Resultado de la búsqueda global, agrupado por categoría</td>
+<td>Estado del nivel 1</td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>/catalogo/{id}</code></td>
+<td>Ficha del servicio</td>
+<td>Destino de la tarjeta, sin cambios en esta HU</td>
+</tr>
+</tbody>
+</table>
+<p>Todas las rutas van con <code>#</code>: el router es <code>createHashRouter</code>. El valor de
+<code>cat</code> es el <strong>nombre</strong> de la categoría, con tilde y codificado
+(<code>Instalaci%C3%B3n</code>); el de <code>sub</code> es el <strong>id</strong> del tipo
+(<code>instalacion-de-linea-blanca</code>), que no lleva tilde ni mayúsculas.</p>
+<p><strong>Lo que se escribe en el buscador también va a la URL</strong>, en <code>q</code>, y vuelve
+escrito al abrir ese link.</p>
+<p><strong>Los tres niveles se comparten por link.</strong> Pegar la URL del nivel 3 abre el
+listado de ese tipo, no el catálogo desde cero. Es lo que no pasaba antes,
+cuando la categoría era estado interno de la pantalla.</p>
+<div class="aviso"><p>⚠️ <strong>Un <code>cat</code> o un <code>sub</code> que no resuelven se ignoran</strong> y queda el nivel que
+de verdad se está mostrando. Con <code>?cat=fumigacion</code> (sin tilde) el encabezado
+decía FUMIGACION y abajo se veían las nueve categorías: el título mentía
+sobre lo que había en pantalla.</p></div>
+<h2>La flecha de retroceso</h2>
+<p>Está en los tres niveles, en el mismo lugar del encabezado, y <strong>lleva al
+nivel inmediatamente anterior</strong>, no a la pantalla de la que se venía.</p>
+<table>
+<thead>
+<tr>
+<th>Desde</th>
+<th>La flecha lleva a</th>
+<th>Comprobado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nivel 3</td>
+<td><code>/catalogo?cat=Instalación</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Nivel 2</td>
+<td><code>/catalogo</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Nivel 1</td>
+<td><code>/</code> (Inicio)</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>Es <strong>destino, no historial</strong>: entrar al nivel 3 por un link compartido y
+tocar la flecha lleva al nivel 2 de ese tipo igual, aunque nunca se haya
+pasado por ahí. El gesto de volver del teléfono sí recorre el historial, y
+como cada nivel es una navegación propia, en el camino normal los dos hacen
+lo mismo.</p>
+<p><strong>La barra inferior queda visible en los tres niveles</strong>, con sus 64 px más
+el área segura, y el tab de Servicios marcado. Comprobado en los tres.</p>
+<p><strong>No se toca nada más.</strong> Inicio, Garantía, Productos, Perfil y la ficha del
+servicio quedan como están.</p>
+<hr />
+<h1>03 · Pantallas</h1>
+<p>Cada número al margen de la captura es una fila de la tabla.</p>
+<h2>3.1 Nivel 1 · Categorías</h2>
+<p>Raíz del catálogo. Se llega desde el tab Servicios de la barra inferior y
+desde el Home.</p>
+<p><img alt="Las nueve categorías" class="numerada" src="capturas-hu-catalogo/p1-categorias.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Componente</th>
+<th>Icono</th>
+<th>Fuente</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Volver</td>
+<td>Encabezado · botón 44 × 44</td>
+<td>01</td>
+<td>—</td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Título «SERVICIOS»</td>
+<td>Encabezado</td>
+<td>—</td>
+<td><code>titulo/pantalla</code></td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>«9 categorías»</td>
+<td>Encabezado</td>
+<td>—</td>
+<td><code>titulo/contador</code></td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>«¿Qué servicio necesitas?»</td>
+<td>Buscador · global</td>
+<td>03</td>
+<td><code>campo/busqueda</code></td>
+<td>fondo <code>--gray-3</code> · borde <code>--gray-8</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>«Explora por categoría»</td>
+<td>Rótulo de sección</td>
+<td>—</td>
+<td><code>rotulo/seccion</code></td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Una categoría</td>
+<td>Fila de categoría</td>
+<td>06 a 14 + 02</td>
+<td>ver 3.1.1</td>
+<td>ver 3.1.1</td>
+</tr>
+</tbody>
+</table>
+<p>La captura muestra los primeros 844 px, que entran las nueve filas.</p>
+<h3>3.1.1 La fila de categoría, en detalle</h3>
+<p><img alt="Una fila de categoría" class="detalle" src="capturas-hu-catalogo/p2-fila-categoria.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Componente</th>
+<th>Icono</th>
+<th>Fuente</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Sello</td>
+<td>Cuadrado 40 × 40 · radio 10</td>
+<td>06 a 14, de 19</td>
+<td>—</td>
+<td>glifo <code>--primary-yellow</code> sobre <code>--primary-black</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>«INSTALACIÓN»</td>
+<td>Fila de categoría</td>
+<td>—</td>
+<td><code>fila/categoria</code></td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>«165 servicios»</td>
+<td>Fila de categoría</td>
+<td>—</td>
+<td><code>fila/cantidad</code></td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Avanzar</td>
+<td>Fila de categoría</td>
+<td>02</td>
+<td>—</td>
+<td><code>--gray-40</code></td>
+</tr>
+</tbody>
+</table>
+<p>El nombre se corta con <code>…</code> si no entra en una línea. Hoy ninguno de los
+nueve llega a cortarse.</p>
+<p><strong>Rótulo para el lector de pantalla:</strong> <code>Instalación, 165 servicios. Ver los
+tipos de servicio de esta categoría.</code> El sello y la flecha son
+<code>aria-hidden</code>: lo que se anuncia es el botón entero.</p>
+<h2>3.2 Nivel 2 · Tipos de servicio</h2>
+<p><img alt="Los tipos de Instalación" class="numerada" src="capturas-hu-catalogo/p3-tipos.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Componente</th>
+<th>Icono</th>
+<th>Fuente</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Volver</td>
+<td>Encabezado · botón 44 × 44</td>
+<td>01</td>
+<td>—</td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Título «INSTALACIÓN»</td>
+<td>Encabezado</td>
+<td>—</td>
+<td><code>titulo/pantalla</code></td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>«8 tipos»</td>
+<td>Encabezado</td>
+<td>—</td>
+<td><code>titulo/contador</code></td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>«Elige el tipo de servicio»</td>
+<td>Rótulo de sección</td>
+<td>—</td>
+<td><code>rotulo/seccion</code></td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Un tipo</td>
+<td>Fila de tipo</td>
+<td>02</td>
+<td>ver 3.2.1</td>
+<td>ver 3.2.1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Este nivel no lleva buscador.</strong> El de arriba busca servicios, no tipos, y
+ponerlo acá haría que escribir en él saque al usuario de la categoría en la
+que acaba de entrar.</p>
+<h3>3.2.1 La fila de tipo, en detalle</h3>
+<p><img alt="Una fila de tipo de servicio" class="detalle" src="capturas-hu-catalogo/p4-fila-tipo.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Componente</th>
+<th>Icono</th>
+<th>Fuente</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>«Instalación de línea blanca»</td>
+<td>Fila de tipo</td>
+<td>—</td>
+<td><code>fila/tipo</code></td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>«45 servicios»</td>
+<td>Fila de tipo</td>
+<td>—</td>
+<td><code>fila/cantidad</code></td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Avanzar</td>
+<td>Fila de tipo</td>
+<td>02</td>
+<td>—</td>
+<td><code>--gray-40</code></td>
+</tr>
+</tbody>
+</table>
+<p>El nombre va a <strong>dos líneas como máximo</strong>, y ahí la fila crece de 62 a 82.
+No se corta en una sola línea: los nombres del PIM son descriptivos y
+cortarlos deja «Instalación de sistema de…» sin lo que distingue a uno de
+otro.</p>
+<p><strong>Rótulo para el lector de pantalla:</strong> <code>Instalación de línea blanca, 45
+servicios. Ver los servicios de este grupo.</code></p>
+<h2>3.3 Nivel 3 · Servicios del tipo</h2>
+<p><img alt="El listado de un tipo" class="numerada" src="capturas-hu-catalogo/p5-listado.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Componente</th>
+<th>Icono</th>
+<th>Fuente</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Volver</td>
+<td>Encabezado · botón 44 × 44</td>
+<td>01</td>
+<td>—</td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Título del tipo</td>
+<td>Encabezado</td>
+<td>—</td>
+<td><code>titulo/pantalla</code></td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>«45 servicios»</td>
+<td>Encabezado</td>
+<td>—</td>
+<td><code>titulo/contador</code></td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>«Busca por nombre»</td>
+<td>Buscador · dentro de la lista</td>
+<td>03</td>
+<td><code>campo/busqueda</code></td>
+<td>fondo <code>--gray-3</code> · borde <code>--gray-8</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Un servicio</td>
+<td>Tarjeta de servicio</td>
+<td>06 a 19 + 02</td>
+<td>ver 3.3.1</td>
+<td>ver 3.3.1</td>
+</tr>
+</tbody>
+</table>
+<h3>3.3.1 La tarjeta de servicio, en detalle</h3>
+<p><img alt="Una tarjeta de servicio" class="detalle" src="capturas-hu-catalogo/p6-tarjeta-servicio.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Componente</th>
+<th>Icono</th>
+<th>Fuente</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Miniatura</td>
+<td>64 × 64 · radio 10</td>
+<td>—</td>
+<td>—</td>
+<td>fondo <code>--gray-8</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Sello del tipo</td>
+<td>22 × 22 en la esquina · radio 8 arriba a la izquierda</td>
+<td>06 a 19, de 12</td>
+<td>—</td>
+<td>glifo <code>--primary-yellow</code> sobre <code>--primary-black</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Nombre del servicio</td>
+<td>Tarjeta · 2 líneas, alto reservado 38</td>
+<td>—</td>
+<td><code>tarjeta/nombre</code></td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Descripción</td>
+<td>Tarjeta · 2 líneas, alto reservado 34</td>
+<td>—</td>
+<td><code>tarjeta/descripcion</code></td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>«Desde $140»</td>
+<td>Tarjeta · alto reservado 20</td>
+<td>—</td>
+<td><code>tarjeta/precio</code> + <code>tarjeta/monto</code></td>
+<td>«Desde» <code>--gray-60</code> · monto <code>--primary-black</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Avanzar</td>
+<td>Tarjeta</td>
+<td>02</td>
+<td>—</td>
+<td><code>--gray-40</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>«Requiere inspección»</td>
+<td>Badge · ancho completo</td>
+<td>—</td>
+<td><code>tarjeta/badge</code></td>
+<td>fondo <code>rgba(255,238,0,0.18)</code> · borde <code>rgba(0,0,0,0.08)</code> · texto <code>--primary-black</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>El badge no está en todas.</strong> Aparece cuando el servicio necesita
+inspección, y entonces la tarjeta pasa de 121 a 161 de alto. En los 45 de
+Instalación de línea blanca lo llevan 40.</p>
+<p><strong>El precio siempre se escribe «Desde $N»</strong>, salvo que el negocio haya
+confirmado que es cerrado. La palabra «Desde» va en gris y chica, el monto
+en negro y en negrita: lo que se lee primero es el número.</p>
+<h3>3.3.2 El título que no entra</h3>
+<p><img alt="El encabezado con el nombre más largo" class="detalle" src="capturas-hu-catalogo/p7-titulo-largo.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Título</td>
+<td>«Instalación de sistema de construcción liviano» mide 359 y el hueco es 217: se corta con <code>…</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>«7 servicios»</td>
+<td><strong>No se corta nunca.</strong> Tiene prioridad sobre el título</td>
+</tr>
+</tbody>
+</table>
+<p>Es el nombre más largo del catálogo de hoy, así que es el peor caso real.</p>
+<h3>3.3.3 La búsqueda dentro del tipo</h3>
+<p><img alt="Buscando dentro del listado" class="numerada" src="capturas-hu-catalogo/p8-busqueda-en-la-lista.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Componente</th>
+<th>Icono</th>
+<th>Fuente</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Campo con texto</td>
+<td>Buscador</td>
+<td>03</td>
+<td><code>campo/busqueda</code></td>
+<td>borde <code>--primary-yellow</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Borrar la búsqueda</td>
+<td>Círculo 20</td>
+<td>05</td>
+<td>—</td>
+<td><code>--gray-80</code> sobre <code>--gray-20</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Contador</td>
+<td>Encabezado</td>
+<td>—</td>
+<td><code>titulo/contador</code></td>
+<td><code>--gray-60</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>El contador sigue a la búsqueda</strong>: con «aire» escrito dice «9 servicios»,
+no «45». Es la única forma de saber cuánto filtró sin contar las tarjetas.</p>
+<p><strong>Qué compara.</strong> El nombre, la categoría, el tipo, el SKU y las palabras
+clave del servicio. <strong>La descripción no entra</strong>, aunque se vea en la
+tarjeta. Ignora mayúsculas y tildes, descarta las palabras de menos de tres
+letras y una lista corta de palabras vacías («el», «la», «tengo»,
+«necesito»…), y alcanza con que <strong>una</strong> de las palabras coincida.</p>
+<p>Si lo escrito son solo palabras vacías, no hay coincidencias y aparece el
+cuadro de la 3.4. Los resultados salen <strong>ordenados alfabéticamente</strong>, igual
+que la lista sin filtrar.</p>
+<h2>3.4 Sin resultados</h2>
+<p>Mismo cuadro en la búsqueda global del nivel 1 y en la del nivel 3.</p>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Componente</th>
+<th>Icono</th>
+<th>Fuente</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cuadrado</td>
+<td>48 × 48 · radio 12</td>
+<td>04, de 24</td>
+<td>—</td>
+<td>glifo <code>--primary-yellow</code> sobre <code>--primary-black</code></td>
+</tr>
+<tr>
+<td>«No encontramos …»</td>
+<td>Cuadro de vacío</td>
+<td>—</td>
+<td><code>vacio/titulo</code></td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td>Ayuda</td>
+<td>Cuadro de vacío</td>
+<td>—</td>
+<td><code>vacio/ayuda</code></td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td>«Ver listado completo»</td>
+<td>Botón 44 de alto · radio 12</td>
+<td>—</td>
+<td><code>boton</code></td>
+<td><code>--primary-yellow</code></td>
+</tr>
+</tbody>
+</table>
+<p>El botón <strong>borra el término</strong>, no navega: deja a la vista la lista completa
+del nivel en el que se estaba.</p>
+<hr />
+<h1>04 · Contenido</h1>
+<h2>4.1 De dónde sale cada número</h2>
+<p>Los tres contadores se calculan, no se cargan a mano. Todos cuentan
+<strong>artículos (SKU)</strong>, nunca categorías ni tipos, salvo el del nivel 1 y el del
+nivel 2, que cuentan lo que se ve en esa pantalla.</p>
+<table>
+<thead>
+<tr>
+<th>Contador</th>
+<th>Qué cuenta</th>
+<th>Hoy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>«9 categorías»</td>
+<td>Las categorías del departamento MiPRO</td>
+<td>9</td>
+</tr>
+<tr>
+<td>«165 servicios», en la fila de categoría</td>
+<td>Todos los artículos de la categoría, sumando sus tipos</td>
+<td>ver tabla</td>
+</tr>
+<tr>
+<td>«8 tipos»</td>
+<td>Los tipos <strong>visibles</strong> de esa categoría</td>
+<td>ver 4.2</td>
+</tr>
+<tr>
+<td>«45 servicios», en la fila de tipo</td>
+<td>Los artículos de ese tipo</td>
+<td>—</td>
+</tr>
+<tr>
+<td>«45 servicios», en el encabezado del nivel 3</td>
+<td>Los que se están mostrando: baja al buscar</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h3>El catálogo de hoy</h3>
+<table>
+<thead>
+<tr>
+<th>Categoría</th>
+<th>Tipos</th>
+<th>Servicios</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instalación</td>
+<td>8</td>
+<td>165</td>
+</tr>
+<tr>
+<td>Mantenimiento</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Reparación</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Fumigación</td>
+<td>5</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Limpieza</td>
+<td>6</td>
+<td>24</td>
+</tr>
+<tr>
+<td>Pintura</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Mobiliario</td>
+<td>10 → 9</td>
+<td>119</td>
+</tr>
+<tr>
+<td>Jardinería</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Mudanza</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Singular y plural salen de la cantidad</strong>: «1 categoría» y «9 categorías»,
+«1 tipo» y «8 tipos», «1 servicio» y «45 servicios». Jardinería y Mudanza
+tienen uno solo, así que el caso se ve en la primera pantalla.</p>
+<h2>4.2 El tope de nueve tipos</h2>
+<p>Una categoría muestra <strong>hasta 9 tipos</strong>. Con más, quedan los <strong>8 primeros</strong> y
+todos los demás se juntan en un tipo residual al final, que suma sus
+artículos en el orden original.</p>
+<table>
+<thead>
+<tr>
+<th>Categoría</th>
+<th>Nombre del residual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instalación</td>
+<td>«Otros tipos de instalación»</td>
+</tr>
+<tr>
+<td>Mobiliario</td>
+<td>«Otros tipos de armado»</td>
+</tr>
+<tr>
+<td>Cualquier otra</td>
+<td>«Otros servicios»</td>
+</tr>
+</tbody>
+</table>
+<div class="aviso"><p>⚠️ <strong>Hoy el tope se activa en una sola categoría, Mobiliario</strong>, que trae 10
+tipos del PIM y muestra 9. En Instalación, «Otros servicios de instalación»
+no es el residual: es un tipo que viene con ese nombre desde el documento
+del negocio.</p></div>
+<p><strong>Para Producto:</strong> el tope es una decisión de diseño, no un límite técnico.
+Está para que el nivel 2 entre en una pantalla sin desplazar. Si el PIM
+crece, hay que decidir si se sube el tope o si el residual se queda.</p>
+<h2>4.3 Vocabulario</h2>
+<table>
+<thead>
+<tr>
+<th>En la interfaz</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Categoría</strong></td>
+<td>El primer nivel. Nueve. «Instalación», «Fumigación»</td>
+</tr>
+<tr>
+<td><strong>Tipo de servicio</strong></td>
+<td>El segundo. En el PIM se llama subcategoría, pero al cliente nunca se le dice así</td>
+</tr>
+<tr>
+<td><strong>Servicio</strong></td>
+<td>El tercero, y lo que se contrata. En el PIM es un artículo o SKU</td>
+</tr>
+</tbody>
+</table>
+<p>El rótulo del nivel 2 dice «Elige el tipo de servicio» y el aria-label de la
+fila de categoría, «Ver los tipos de servicio de esta categoría»: las dos
+palabras del usuario, en el mismo orden.</p>
+<h2>4.4 Accesibilidad</h2>
+<ul>
+<li><strong>Toda zona tocable llega a 44.</strong> El botón Volver mide 44 × 44 exactos; las
+  filas pasan los 60.</li>
+<li><strong>Cada fila se anuncia entera</strong>, con su nombre, su cantidad y lo que va a
+  pasar al tocarla. El sello, la miniatura y la flecha son <code>aria-hidden</code>.</li>
+<li><strong>El color nunca comunica solo.</strong> El badge de inspección dice «Requiere
+  inspección» con todas las letras; el amarillo es el fondo, no el mensaje.</li>
+<li><strong>El buscador tiene rótulo propio</strong> («Buscar en el catálogo de servicios» y
+  «Buscar dentro de estos servicios»), distinto del texto de ayuda.</li>
+</ul>
+<h2>4.5 Lo que hay que cerrar antes de construirlo</h2>
+<ol>
+<li><strong>El ícono de cada categoría es una propuesta de diseño.</strong> Los nueve
+   salen de un mapa en el código, no del PIM. Si el negocio quiere otro
+   dibujo para alguna, se cambia en un solo lugar. Lo que no puede pasar es
+   que cada pantalla elija el suyo.</li>
+<li><strong>Las fotos de las miniaturas son de demostración</strong> (Unsplash, por tipo
+   de servicio, no por SKU). Las productivas son del PIM. Mientras no estén,
+   un SKU sin foto muestra el ícono de su tipo sobre gris: la app <strong>nunca</strong>
+   dice que falta contenido del negocio.</li>
+<li><strong>Más de la mitad del catálogo no tiene precio cargado</strong>: 186 de 328
+   artículos caen en el valor base de referencia. Se nota en Fumigación, con
+   tres servicios que se distinguen solo por los metros cuadrados y muestran
+   los tres el mismo monto.</li>
+<li><strong>Una categoría vacía se vería con «0 servicios».</strong> Hoy no pasa, pero la
+   pantalla no la filtra. Hay que decidir si una categoría sin artículos se
+   oculta o se muestra apagada.</li>
+<li><strong>El tope de 9 tipos</strong>, del punto 4.2.</li>
+<li><strong>El orden de las categorías y de los tipos es el del documento del
+   negocio</strong>, no alfabético ni por cantidad. Los servicios del nivel 3 sí
+   van alfabéticos. Conviene confirmar que ese orden es el que negocio
+   quiere mostrar.</li>
+</ol>
+<hr />
+<h2>Dónde está cada cosa</h2>
+<table>
+<thead>
+<tr>
+<th>Qué</th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La pantalla, los tres niveles</td>
+<td><code>src/app/pages/CatalogoServicios.tsx</code></td>
+</tr>
+<tr>
+<td>El mapa de íconos de categoría</td>
+<td><code>src/app/data/catalogo.ts</code>, <code>ICONO_CATEGORIA</code></td>
+</tr>
+<tr>
+<td>El tope de 9 tipos y el residual</td>
+<td><code>src/app/logic/catalogoMipro.ts</code>, <code>subcategoriasVisibles</code></td>
+</tr>
+<tr>
+<td>El filtro de búsqueda</td>
+<td><code>src/app/logic/catalogo.ts</code>, <code>filtrarCatalogo</code></td>
+</tr>
+<tr>
+<td>Los textos</td>
+<td><code>src/app/i18n/strings.ts</code>, bloque <code>catalogo</code></td>
+</tr>
+<tr>
+<td>Los tokens de color y tipografía</td>
+<td><code>src/styles/theme.css</code></td>
+</tr>
+<tr>
+<td>Los íconos sueltos</td>
+<td><code>docs/iconos-catalogo/</code></td>
+</tr>
+<tr>
+<td>Las capturas numeradas</td>
+<td><code>docs/capturas-hu-catalogo/</code></td>
+</tr>
+<tr>
+<td>Cómo se rehacen</td>
+<td><code>node docs/iconos-catalogo.mjs</code> y <code>node docs/capturar-hu-catalogo.mjs</code></td>
+</tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>
