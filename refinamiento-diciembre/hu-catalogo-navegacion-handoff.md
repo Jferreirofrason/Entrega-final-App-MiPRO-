@@ -9,6 +9,12 @@ retroceso y el sistema visual de las listas.
 
 **App publicada:** <https://app-mipro-refinamiento-diciembre.vercel.app/#/catalogo>
 
+**Repositorio:** <https://github.com/Jferreirofrason/Entrega-final-App-MiPRO-/tree/main/refinamiento-diciembre>
+
+Este documento, las capturas y los íconos están ahí, en
+`refinamiento-diciembre/`. ⚠️ **No es la carpeta `app/`**: esa tiene el
+prototipo original, que en esta ronda no se tocó y sirve otra versión.
+
 **Cómo leerlo.** Cada número al margen de una captura es una fila de la tabla
 que viene abajo. Las medidas están tomadas del código y del DOM a 390 px, no
 son propuestas. Cuando este documento y el código no coincidan, manda el
@@ -177,8 +183,9 @@ de la parte 04.
 ## 1.5 Íconos
 
 Los 19 íconos de esta entrega son **assets propios**: un archivo SVG por
-ícono, en **`docs/iconos-catalogo/`**, más la versión con el sello negro en
-`docs/iconos-catalogo/sello/`.
+ícono, más la versión con el sello negro en `sello/`:
+
+<https://github.com/Jferreirofrason/Entrega-final-App-MiPRO-/tree/main/refinamiento-diciembre/iconos-catalogo>
 
 Cada archivo suelto va a **24 × 24, trazo 2 y color heredado**. El tamaño y
 el color de cada uso están más abajo, en la tabla de usos: el mismo archivo
