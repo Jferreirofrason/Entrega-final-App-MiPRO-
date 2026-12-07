@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiPRO · Detalles de diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amarillo: #FFEE00;
+    --negro: #000000;
+    --gris-80: #414141;
+    --gris-60: #717171;
+    --gris-40: #929292;
+    --gris-20: #D0D0D0;
+    --gris-8: #ECECEC;
+    --gris-3: #F6F6F5;
+    --rojo: #E05263;
+    --azul: #336DD0;
+    --oro: #8A7A00;
+    --texto: 'Helvetica Neue LT Std', Helvetica, Arial, sans-serif;
+    --titulo: 'Bebas Neue', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--gris-3);
+    color: var(--negro);
+    font-family: var(--texto);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .hoja {
+    max-width: 920px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 56px 64px 96px;
+  }
+
+  h1, h2, h3 { font-family: var(--titulo); text-transform: uppercase; letter-spacing: 1px; font-weight: 400; }
+  h1 { font-size: 46px; line-height: 1.05; margin: 0 0 8px; }
+  h1 + p, h1 + table { margin-top: 24px; }
+  h2 {
+    font-size: 30px;
+    margin: 64px 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--amarillo);
+  }
+  h3 { font-size: 21px; margin: 40px 0 12px; }
+  h4 { font-family: var(--texto); font-size: 15px; font-weight: 600; margin: 24px 0 8px; }
+
+  p { margin: 0 0 14px; }
+  a { color: var(--azul); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  strong { font-weight: 600; }
+
+  hr { border: 0; border-top: 1px solid var(--gris-8); margin: 48px 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+    font-size: 13.5px;
+    page-break-inside: auto;
+  }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--gris-8);
+  }
+  th {
+    background: var(--gris-3);
+    font-weight: 600;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--gris-80);
+    border-bottom: 1px solid var(--gris-20);
+  }
+  tr:last-child td { border-bottom: 1px solid var(--gris-20); }
+  td code, th code, li code, p code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+    background: var(--gris-3);
+    border: 1px solid var(--gris-8);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  pre {
+    background: var(--negro);
+    color: #fff;
+    border-radius: 8px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  pre code { background: none; border: 0; padding: 0; color: inherit; }
+
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+  li { margin: 4px 0; }
+  li input[type=checkbox] { margin-right: 6px; }
+
+  blockquote {
+    margin: 16px 0;
+    padding: 12px 18px;
+    background: var(--gris-3);
+    border-left: 4px solid var(--gris-20);
+    border-radius: 0 8px 8px 0;
+    color: var(--gris-80);
+  }
+
+  img {
+    display: block;
+    width: 320px;
+    max-width: 100%;
+    border: 1px solid var(--gris-20);
+    border-radius: 12px;
+    margin: 8px 0 8px;
+  }
+
+  /* Capturas con los números al margen: necesitan más ancho para que el
+     número se lea. Se marcan en el Markdown con {: .numerada }. */
+  img.numerada {
+    width: 460px;
+    border: 0;
+    border-radius: 0;
+  }
+  /* Recortes anchos y bajos (un encabezado, una fila): ocupan todo el
+     ancho, que es lo único que los deja leer. */
+  img.detalle {
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+  /* El ícono dibujado adentro de una celda de tabla. */
+  img.ico {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    vertical-align: middle;
+  }
+  /* La muestra real de un chip de estado, adentro de una celda. */
+  img.chip {
+    display: inline-block;
+    width: auto;
+    height: 28px;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    vertical-align: middle;
+  }
+  /* Láminas (la hoja de íconos): ocupan el ancho de la caja de texto. */
+  img.lamina {
+    width: 100%;
+    border: 1px solid var(--gris-8);
+    border-radius: 12px;
+  }
+
+  /* Los avisos "Pendiente de definición" e "Inconsistencia detectada" se
+     marcan solos: el Markdown ya los escribe con un signo al inicio. */
+  .aviso {
+    background: rgba(255, 238, 0, 0.12);
+    border-left: 4px solid var(--amarillo);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 16px 0;
+  }
+  .aviso p { margin: 0; }
+
+  @media print {
+    body { background: #fff; }
+    .hoja { max-width: none; padding: 0; }
+    /* Nada se empuja de página: las tablas cortan entre filas y solo las
+       imágenes y los avisos se mantienen enteros. Con break-inside: avoid en
+       las tablas quedaban páginas casi vacías. */
+    table, pre, thead, tbody, img { break-inside: auto; page-break-inside: auto; }
+    tr, .aviso { break-inside: avoid; page-break-inside: avoid; }
+    thead { display: table-row-group; }
+    p, li { orphans: 2; widows: 2; }
+    h1, h2, h3, h4 { break-after: auto; page-break-after: auto; }
+    h2 { margin-top: 32px; }
+    h3 { margin-top: 24px; }
+    hr { margin: 24px 0; }
+    /* Las capturas pueden cortarse en el corte de página y seguir en la
+       siguiente. Es lo que evita las páginas medio vacías. Sin radio, para
+       que el corte no parezca un error de render. */
+    img { width: 220px; border-radius: 0; }
+    img.numerada { width: 360px; }
+    img.detalle { width: 100%; }
+    img.lamina { width: 100%; }
+    img.ico { width: 18px; height: 18px; }
+    img.chip { width: auto; height: 26px; }
+    a { color: var(--negro); }
+  }
+  @page { margin: 16mm 14mm; size: A4; }
+
+  @media (max-width: 720px) {
+    .hoja { padding: 32px 20px 64px; }
+    h1 { font-size: 34px; }
+    h2 { font-size: 24px; }
+    table { font-size: 12.5px; }
+    th, td { padding: 7px 8px; }
+  }
+</style>
+</head>
+<body>
+<main class="hoja">
+<h1>MiPRO · Detalles de diseño</h1>
+<h2>Pantalla de acceso · HU-1594</h2>
+<p>07-12-2026</p>
+<p>Implementación para el app: la pantalla de inicio de sesión completa, con sus
+diez estados, el comportamiento con el teclado abierto y el sistema visual
+sobre fondo oscuro.</p>
+<p><strong>App publicada:</strong> <a href="https://app-mipro-refinamiento-diciembre.vercel.app/#/login">https://app-mipro-refinamiento-diciembre.vercel.app/#/login</a></p>
+<p><strong>Repositorio:</strong> <a href="https://github.com/Jferreirofrason/Entrega-final-App-MiPRO-/tree/main/refinamiento-diciembre">https://github.com/Jferreirofrason/Entrega-final-App-MiPRO-/tree/main/refinamiento-diciembre</a></p>
+<p>Este documento, las capturas y los íconos están ahí, en
+<code>refinamiento-diciembre/</code>. ⚠️ <strong>No es la carpeta <code>app/</code></strong>: esa tiene el
+prototipo original, que en esta ronda no se tocó y sirve otra versión.</p>
+<p><strong>Cómo leerlo.</strong> Cada número al margen de una captura es una fila de la tabla
+que viene abajo. Las medidas están tomadas del código y del DOM a 390 px, no
+son propuestas. Cuando este documento y el código no coincidan, manda el
+código.</p>
+<table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Qué hay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01 · Sistema visual</td>
+<td>Tipografía, color, espaciado, estados de los controles e íconos, todo sobre fondo oscuro</td>
+</tr>
+<tr>
+<td>02 · La pantalla</td>
+<td>La captura numerada con su tabla, elemento por elemento</td>
+</tr>
+<tr>
+<td>03 · Estados</td>
+<td>Los diez estados: reposo, foco, contraseña a la vista, validación, los tres avisos de fallo, envío en curso y teclado abierto</td>
+</tr>
+<tr>
+<td>04 · Comportamiento</td>
+<td>Qué hace cada control, a dónde lleva cada salida y cómo se prueba cada estado</td>
+</tr>
+<tr>
+<td>05 · Qué falta cerrar</td>
+<td>Lo que depende de negocio y de backend</td>
+</tr>
+</tbody>
+</table>
+<div class="aviso"><p>⚠️ <strong>Esta pantalla no tiene autenticación.</strong> El prototipo no valida
+credenciales contra nada, no guarda contraseñas ni token y no toca ninguna
+política real de acceso. Lo que está cerrado acá es el diseño: la pantalla,
+los estados y los textos. Ver la sección 5.</p></div>
+<hr />
+<h1>01 · Sistema visual</h1>
+<h2>1.1 El fondo, que es lo que cambió</h2>
+<p>La pantalla es <strong>una sola, de punta a punta</strong>. El degradado de acceso
+(<code>.auth-gradient</code>, el mismo de Bienvenida, Registro y Olvidé mi contraseña)
+es todo el fondo, y el formulario va apoyado directo encima.</p>
+<p><strong>No hay hoja blanca, ni tarjeta, ni esquinas redondeadas arriba.</strong> La
+versión anterior tenía una hoja blanca que subía desde abajo sobre una franja
+oscura, y eso se leía como un panel emergente, no como la pantalla de entrada
+de la app.</p>
+<p>De ahí sale el resto del sistema de esta pantalla: los campos son blancos
+sobre oscuro, las etiquetas van en blanco y los enlaces secundarios en
+amarillo de marca.</p>
+<div class="aviso"><p>⚠️ <strong>Las otras tres pantallas de acceso todavía no siguen este sistema.</strong>
+Registro y Olvidé mi contraseña conservan la hoja blanca con esquinas de 24 y
+los campos de 38 px. En esta ronda solo se pidió el acceso. Ver la sección 5.</p></div>
+<h2>1.2 Tipografía</h2>
+<p>Dos fuentes. <strong>Bebas Neue</strong> en mayúsculas para el título de pantalla.
+<strong>Helvetica Neue LT Std</strong> para todo lo demás.</p>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Fuente</th>
+<th>Cuerpo</th>
+<th>Interlínea</th>
+<th>Peso</th>
+<th>Espaciado</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Título «Bienvenido de vuelta»</td>
+<td>Bebas Neue</td>
+<td>34</td>
+<td>35,7</td>
+<td>400</td>
+<td>1 px</td>
+<td><code>--primary-white</code></td>
+</tr>
+<tr>
+<td>Etiqueta de campo</td>
+<td>Helvetica</td>
+<td>13</td>
+<td>19</td>
+<td>500</td>
+<td>normal</td>
+<td><code>--primary-white</code></td>
+</tr>
+<tr>
+<td>Texto escrito en el campo</td>
+<td>Helvetica</td>
+<td>15</td>
+<td>22,5</td>
+<td>400</td>
+<td>normal</td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td>Marca de agua del campo</td>
+<td>Helvetica</td>
+<td>15</td>
+<td>22,5</td>
+<td>400</td>
+<td>normal</td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td>Error debajo del campo</td>
+<td>Helvetica</td>
+<td>12</td>
+<td>normal</td>
+<td>500</td>
+<td>normal</td>
+<td><code>--error-red</code></td>
+</tr>
+<tr>
+<td>Texto del aviso</td>
+<td>Helvetica</td>
+<td>14</td>
+<td>20</td>
+<td>500</td>
+<td>normal</td>
+<td><code>--error-red</code> o <code>--primary-black</code></td>
+</tr>
+<tr>
+<td>Segunda línea del aviso</td>
+<td>Helvetica</td>
+<td>13</td>
+<td>19</td>
+<td>400</td>
+<td>normal</td>
+<td><code>--gray-80</code></td>
+</tr>
+<tr>
+<td>«¿Olvidaste tu contraseña?»</td>
+<td>Helvetica</td>
+<td>13</td>
+<td>19,5</td>
+<td>500</td>
+<td>normal</td>
+<td><code>--primary-yellow</code></td>
+</tr>
+<tr>
+<td>Texto del botón</td>
+<td>Helvetica</td>
+<td>15</td>
+<td>22,5</td>
+<td>500</td>
+<td>normal</td>
+<td><code>--primary-black</code></td>
+</tr>
+<tr>
+<td>«¿No tienes cuenta?»</td>
+<td>Helvetica</td>
+<td>14</td>
+<td>21</td>
+<td>400</td>
+<td>normal</td>
+<td><code>--gray-20</code></td>
+</tr>
+<tr>
+<td>«Regístrate aquí»</td>
+<td>Helvetica</td>
+<td>14</td>
+<td>21</td>
+<td>500</td>
+<td>normal</td>
+<td><code>--primary-white</code>, subrayado a 2 px de la línea base</td>
+</tr>
+</tbody>
+</table>
+<p>El título va en Bebas y la pantalla lo dibuja en mayúsculas por CSS: en el
+código está escrito «Bienvenido de vuelta», en caja normal.</p>
+<h2>1.3 Color</h2>
+<h3>Diccionario</h3>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--primary-yellow</code></td>
+<td><code>#FFEE00</code></td>
+</tr>
+<tr>
+<td><code>--primary-black</code></td>
+<td><code>#000000</code></td>
+</tr>
+<tr>
+<td><code>--primary-white</code></td>
+<td><code>#FFFFFF</code></td>
+</tr>
+<tr>
+<td><code>--gray-80</code></td>
+<td><code>#414141</code></td>
+</tr>
+<tr>
+<td><code>--gray-60</code></td>
+<td><code>#717171</code></td>
+</tr>
+<tr>
+<td><code>--gray-20</code></td>
+<td><code>#D0D0D0</code></td>
+</tr>
+<tr>
+<td><code>--error-red</code></td>
+<td><code>#E05263</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Para qué se usa cada uno en esta pantalla</h3>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--primary-white</code></td>
+<td>Fondo de los dos campos y del recuadro de aviso. Texto del título, de las etiquetas y de «Regístrate aquí»</td>
+</tr>
+<tr>
+<td><code>--primary-yellow</code></td>
+<td>Fondo del botón principal. Borde del campo enfocado. Texto de «¿Olvidaste tu contraseña?». Barra del aviso cuando el fallo no depende de la persona</td>
+</tr>
+<tr>
+<td><code>--primary-black</code></td>
+<td>Texto escrito en los campos y texto del botón</td>
+</tr>
+<tr>
+<td><code>--gray-60</code></td>
+<td>Marca de agua de los campos. Los dos íconos de contraseña. Ícono del aviso cuando el fallo no depende de la persona</td>
+</tr>
+<tr>
+<td><code>--gray-20</code></td>
+<td>«¿No tienes cuenta?»</td>
+</tr>
+<tr>
+<td><code>--gray-80</code></td>
+<td>Segunda línea del aviso</td>
+</tr>
+<tr>
+<td><code>--error-red</code></td>
+<td>Borde de los campos y texto del aviso cuando hay que revisar lo escrito. Mensajes de validación. Barra del aviso</td>
+</tr>
+</tbody>
+</table>
+<div class="aviso"><p>⚠️ <strong>El amarillo acá sí se usa como texto, y es correcto.</strong> La regla de la app
+es que el amarillo no va como color de texto <strong>sobre blanco</strong>, porque no da
+contraste; para eso está el oro oscuro <code>#8A7A00</code>. Sobre el degradado oscuro de
+esta pantalla el amarillo contrasta y es el acento de marca.</p></div>
+<p><strong>Prohibido el naranja</strong>, como en toda la app.</p>
+<h2>1.4 Espaciado y medidas</h2>
+<p>Medido a 390 px de ancho.</p>
+<table>
+<thead>
+<tr>
+<th>Qué</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Margen lateral del formulario</td>
+<td>24 px</td>
+</tr>
+<tr>
+<td>Ancho útil del contenido</td>
+<td>342 px</td>
+</tr>
+<tr>
+<td>Relleno de arriba del encabezado</td>
+<td>64 px</td>
+</tr>
+<tr>
+<td>Alto del logo</td>
+<td>44 px, centrado</td>
+</tr>
+<tr>
+<td>Del encabezado al formulario</td>
+<td>40 px</td>
+</tr>
+<tr>
+<td>Entre bloques del formulario</td>
+<td>20 px (<code>gap</code>)</td>
+</tr>
+<tr>
+<td>Entre el campo de correo y el de contraseña</td>
+<td>16 px (<code>gap</code>)</td>
+</tr>
+<tr>
+<td>Entre la etiqueta y su campo</td>
+<td>6 px (<code>gap</code>)</td>
+</tr>
+<tr>
+<td>Alto de los campos</td>
+<td>48 px</td>
+</tr>
+<tr>
+<td>Relleno interno del campo</td>
+<td>10 px arriba y abajo, 14 px a los lados</td>
+</tr>
+<tr>
+<td>Relleno derecho del campo de contraseña</td>
+<td>46 px, el ancho del botón del ojo</td>
+</tr>
+<tr>
+<td>Zona tocable del ojo</td>
+<td>46 × 48 px</td>
+</tr>
+<tr>
+<td>Alto del botón principal</td>
+<td>50 px</td>
+</tr>
+<tr>
+<td>Radio de campos y botón</td>
+<td>8 px (<code>--radius</code>)</td>
+</tr>
+<tr>
+<td>Radio del recuadro de aviso</td>
+<td>10 px</td>
+</tr>
+<tr>
+<td>Relleno del recuadro de aviso</td>
+<td>12 px arriba y abajo, 14 px a los lados</td>
+</tr>
+<tr>
+<td>Barra de color del aviso</td>
+<td>3 px, en el borde izquierdo</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Nada de márgenes manuales para separar bloques</strong>: todo con <code>gap</code>. La única
+excepción es el <code>-4 px</code> de «¿Olvidaste tu contraseña?», que lo acerca a su
+campo para que se lea como parte de ese bloque y no como una fila suelta.</p>
+<p><strong>Toda zona tocable mide 44 px o más</strong>: los campos 48, el ojo 46 × 48 y el
+botón 50.</p>
+<h3>Lo que no se usa</h3>
+<ul>
+<li>No hay sombras. Sobre el degradado no se ven y el blanco del campo ya
+  separa lo suficiente.</li>
+<li>No hay bordes visibles en reposo. El borde existe (1 px transparente) solo
+  para que al enfocar o al marcar un error no se mueva nada.</li>
+<li>No hay línea divisoria en ninguna parte.</li>
+</ul>
+<h2>1.5 Estados de los controles</h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Reposo</th>
+<th>Enfocado</th>
+<th>Con error</th>
+<th>Deshabilitado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Campo</td>
+<td>Fondo blanco, borde 1 px transparente</td>
+<td>Borde 1 px <code>--primary-yellow</code></td>
+<td>Borde 1 px <code>--error-red</code></td>
+<td>No existe</td>
+</tr>
+<tr>
+<td>Botón principal</td>
+<td><code>--primary-yellow</code>, texto negro</td>
+<td>Sin cambio</td>
+<td>Sin cambio</td>
+<td>Opacidad 50 %, texto «Ingresando...»</td>
+</tr>
+<tr>
+<td>Enlaces</td>
+<td>Texto plano</td>
+<td>Sin cambio</td>
+<td>No aplica</td>
+<td>No existe</td>
+</tr>
+</tbody>
+</table>
+<p>Dos reglas de la app que esta pantalla respeta:</p>
+<ul>
+<li><strong>El CTA está siempre activo.</strong> No se deshabilita por formulario
+  incompleto: al tocarlo se valida y aparece el error. <code>disabled</code> se reserva
+  para el envío en curso.</li>
+<li><strong>El color nunca comunica solo.</strong> El borde rojo del campo nunca va sin el
+  texto del aviso o el mensaje debajo del campo.</li>
+</ul>
+<h2>1.6 Íconos</h2>
+<p>Los 3 íconos de esta pantalla son <strong>assets propios</strong>: un archivo SVG por
+ícono, más la versión con la medida y el color exactos en <code>uso/</code>:</p>
+<p><a href="https://github.com/Jferreirofrason/Entrega-final-App-MiPRO-/tree/main/refinamiento-diciembre/iconos-login">https://github.com/Jferreirofrason/Entrega-final-App-MiPRO-/tree/main/refinamiento-diciembre/iconos-login</a></p>
+<p>Cada archivo suelto va a <strong>24 × 24, trazo 2 y color heredado</strong>. El tamaño y
+el color de cada uso están en la tabla de abajo.</p>
+<p><img alt="Íconos de la pantalla de acceso, numerados" class="lamina" src="capturas-hu-login/iconos.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ícono</th>
+<th>Nombre</th>
+<th>Archivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><img class="ico" src="iconos-login/01-eye.svg" alt="Eye"></td>
+<td><code>Eye</code></td>
+<td><code>01-eye.svg</code></td>
+</tr>
+<tr>
+<td>02</td>
+<td><img class="ico" src="iconos-login/02-eye-off.svg" alt="EyeOff"></td>
+<td><code>EyeOff</code></td>
+<td><code>02-eye-off.svg</code></td>
+</tr>
+<tr>
+<td>03</td>
+<td><img class="ico" src="iconos-login/03-circle-alert.svg" alt="AlertCircle"></td>
+<td><code>AlertCircle</code></td>
+<td><code>03-circle-alert.svg</code></td>
+</tr>
+</tbody>
+</table>
+<h3>Tamaño, trazo y color</h3>
+<table>
+<thead>
+<tr>
+<th>Ícono</th>
+<th>#</th>
+<th>Dónde se ve</th>
+<th>Tamaño</th>
+<th>Trazo</th>
+<th>Color</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img class="ico" src="iconos-login/01-eye.svg" alt="Eye"></td>
+<td>01 <code>Eye</code></td>
+<td>Dentro del campo de contraseña, a la derecha, mientras la contraseña está oculta</td>
+<td>18</td>
+<td>2</td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td><img class="ico" src="iconos-login/02-eye-off.svg" alt="EyeOff"></td>
+<td>02 <code>EyeOff</code></td>
+<td>El mismo lugar, cuando la contraseña está a la vista</td>
+<td>18</td>
+<td>2</td>
+<td><code>--gray-60</code></td>
+</tr>
+<tr>
+<td><img class="ico" src="iconos-login/03-circle-alert.svg" alt="AlertCircle"></td>
+<td>03 <code>AlertCircle</code></td>
+<td>Dentro del recuadro de aviso, cuando hay que revisar lo escrito</td>
+<td>16</td>
+<td>2,5</td>
+<td><code>--error-red</code></td>
+</tr>
+<tr>
+<td><img class="ico" src="iconos-login/03-circle-alert.svg" alt="AlertCircle"></td>
+<td>03 <code>AlertCircle</code></td>
+<td>El mismo lugar, cuando el fallo no depende de la persona</td>
+<td>16</td>
+<td>2,5</td>
+<td><code>--gray-60</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ningún ícono se apoya en el fondo oscuro.</strong> Los tres viven sobre blanco: los
+dos de contraseña dentro del campo y el del aviso dentro del recuadro. Por eso
+no hay una versión clara de ninguno.</p>
+<div class="aviso"><p>⚠️ <strong>Ya no hay flecha de retroceso.</strong> Estaba hasta el 7 de diciembre y se
+sacó: el acceso es la puerta de entrada y atrás no hay nada a donde volver.
+<code>ArrowLeft</code> sigue en Registro y en Olvidé mi contraseña, que sí vuelven acá.</p></div>
+<hr />
+<h1>02 · La pantalla</h1>
+<p>Estado de reposo, en un iPhone de 390 × 844 y sin el teclado abierto.</p>
+<p><img alt="Pantalla de acceso, numerada" class="numerada" src="capturas-hu-login/p1-pantalla.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Logo MiPRO</td>
+<td>44 px de alto, centrado, a 64 px del borde de arriba. Es lo único del encabezado</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Título</td>
+<td>«Bienvenido de vuelta», Bebas 34, blanco. Sin bajada: el botón amarillo ya dice qué hace la pantalla</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Etiqueta del correo</td>
+<td>«Correo electrónico», 13 / 500, blanco. Asociada al campo con <code>htmlFor</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Campo de correo</td>
+<td>48 px, fondo blanco, radio 8. Marca de agua «tu@correo.com». Teclado de correo y autocompletado de correo</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Etiqueta de la contraseña</td>
+<td>«Contraseña», mismas medidas que la 3</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Campo de contraseña</td>
+<td>Igual al de correo, con 46 px de relleno a la derecha para que el texto no pase por debajo del ojo</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Mostrar u ocultar</td>
+<td>Botón de 46 × 48 con el ícono 01. Cambia a 02 cuando la contraseña está a la vista</td>
+</tr>
+<tr>
+<td>8</td>
+<td>¿Olvidaste tu contraseña?</td>
+<td>13 / 500 en amarillo, alineado a la derecha debajo del campo. Lleva a <code>/forgot-password</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Botón principal</td>
+<td>50 px de alto, amarillo, radio 8, texto negro 15 / 500. Ancho completo</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Registro</td>
+<td>«¿No tienes cuenta?» en <code>--gray-20</code> más «Regístrate aquí» en blanco subrayado. Lleva a <code>/signup</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Abajo del registro no va nada, y es a propósito.</strong> El contenido termina ahí
+y el resto es fondo. Ese vacío es el lugar donde entra el teclado: ver la
+sección 3.8.</p>
+<hr />
+<h1>03 · Estados</h1>
+<h2>3.1 Los campos en reposo</h2>
+<p><img alt="Los dos campos en reposo" class="detalle" src="capturas-hu-login/p2-campos-en-reposo.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Etiqueta</td>
+<td>Siempre visible, arriba del campo. No se usa marca de agua como etiqueta</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Campo vacío</td>
+<td>Blanco, sin borde visible, con la marca de agua en <code>--gray-60</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Etiqueta de contraseña</td>
+<td>A 16 px del campo de arriba</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Ojo</td>
+<td>Dentro del campo, pegado al borde derecho</td>
+</tr>
+</tbody>
+</table>
+<h2>3.2 Campo enfocado</h2>
+<p><img alt="Campo de correo enfocado" class="detalle" src="capturas-hu-login/p3-campo-enfocado.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Borde amarillo</td>
+<td>1 px <code>--primary-yellow</code>. Es lo único que cambia: el campo no crece ni se mueve, porque en reposo el borde ya está, transparente</td>
+</tr>
+</tbody>
+</table>
+<p>El foco vuelve a transparente al salir del campo, <strong>salvo que el campo tenga
+un error</strong>: ahí queda rojo hasta que se corrige.</p>
+<h2>3.3 Contraseña a la vista</h2>
+<p><img alt="Contraseña a la vista" class="detalle" src="capturas-hu-login/p4-contrasena-a-la-vista.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Texto legible</td>
+<td>El campo pasa de <code>password</code> a <code>text</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ícono 02</td>
+<td><code>EyeOff</code>. El rótulo del botón para el lector de pantalla cambia de «Mostrar contraseña» a «Ocultar contraseña»</td>
+</tr>
+</tbody>
+</table>
+<h2>3.4 Validación, con los campos vacíos</h2>
+<p>Se toca «Iniciar sesión» sin escribir nada.</p>
+<p><img alt="Validación con los campos vacíos" class="detalle" src="capturas-hu-login/p5-validacion.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Campo marcado</td>
+<td>Borde <code>--error-red</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>«Ingresa tu correo electrónico»</td>
+<td>12 px, <code>--error-red</code>, a 6 px del campo</td>
+</tr>
+<tr>
+<td>3</td>
+<td>«Ingresa tu contraseña»</td>
+<td>Mismo formato</td>
+</tr>
+</tbody>
+</table>
+<p>El mensaje desaparece en cuanto se escribe en el campo: no hace falta volver a
+enviar para que se limpie.</p>
+<h2>3.5 Correo con formato inválido</h2>
+<p><img alt="Correo con formato inválido" class="detalle" src="capturas-hu-login/p6-correo-invalido.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>«Correo inválido»</td>
+<td>El segundo mensaje del campo de correo. Sale cuando hay texto pero no tiene forma de correo</td>
+</tr>
+</tbody>
+</table>
+<h2>3.6 Los tres avisos de fallo</h2>
+<p>Los tres van <strong>arriba del botón</strong>, no al lado de un campo. Con un problema de
+conexión o de servicio no hay ningún campo que revisar, y poner el error
+siempre en el correo manda a corregir un dato que estaba bien.</p>
+<p>El recuadro es <strong>blanco</strong>, igual que los campos, con una barra de 3 px a la
+izquierda que cambia de color. Sobre el degradado un fondo gris claro no se
+lee, y así no hubo que inventar un rojo oscuro que no está en los tokens.</p>
+<h3>3.6.1 Credenciales incorrectas</h3>
+<p><img alt="Fallo de credenciales" class="detalle" src="capturas-hu-login/p7-fallo-credenciales.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Campo de correo marcado</td>
+<td>Borde <code>--error-red</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Campo de contraseña marcado</td>
+<td>Los dos, porque no se dice cuál de los dos está mal</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Barra del aviso</td>
+<td>3 px <code>--error-red</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Ícono 03</td>
+<td><code>AlertCircle</code> 16 / 2,5 en <code>--error-red</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Texto</td>
+<td>«Revisa tu correo y contraseña e inténtalo nuevamente.» Sin segunda línea: el propio texto ya dice qué hacer</td>
+</tr>
+</tbody>
+</table>
+<p><strong>No dice cuál de los dos datos está mal, a propósito</strong>: decirlo le confirma a
+cualquiera qué correos están registrados.</p>
+<p><strong>Lo escrito se conserva</strong>, contraseña incluida, para poder corregir una letra
+sin volver a escribir todo.</p>
+<h3>3.6.2 Conexión o servicio</h3>
+<p><img alt="Fallo de conexión o de servicio" class="detalle" src="capturas-hu-login/p8-fallo-servicio.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Campos sin marcar</td>
+<td>Borde transparente: no hay nada que revisar ahí</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Barra del aviso</td>
+<td>3 px <code>--primary-yellow</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Texto</td>
+<td>«No pudimos iniciar sesión. Inténtalo nuevamente en unos minutos.»</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conexión y servicio se clasifican aparte pero comparten mensaje.</strong> El
+navegador sabe si no hay señal y el backend sabe si se cayó, pero desde el
+lado de la persona son lo mismo: algo falló afuera y se reintenta en un rato.</p>
+<p><strong>Sin conexión gana siempre</strong>, aunque el escenario pida otra cosa: si el
+teléfono está sin señal, ningún servidor puede haber contestado «credenciales
+incorrectas».</p>
+<h3>3.6.3 Cuenta bloqueada</h3>
+<p><img alt="Cuenta bloqueada" class="detalle" src="capturas-hu-login/p9-cuenta-bloqueada.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Texto</td>
+<td>«Tu cuenta está bloqueada temporalmente.»</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Segunda línea</td>
+<td>«Inténtalo de nuevo más tarde o recupera tu contraseña.» 13 px, <code>--gray-80</code>. Es el único de los tres avisos que la tiene</td>
+</tr>
+</tbody>
+</table>
+<div class="aviso"><p>⚠️ <strong>Este texto es una propuesta.</strong> El refinamiento pidió el estado pero no dio
+el texto, y pidió que se muestre <strong>solo si el backend informa ese estado</strong>: la
+app no cuenta intentos fallidos ni bloquea a nadie. Falta validar el texto y
+los minutos reales. Ver la sección 5.</p></div>
+<h2>3.7 Envío en curso</h2>
+<p><img alt="Envío en curso" class="detalle" src="capturas-hu-login/p10-ingresando.png" /></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Elemento</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Botón</td>
+<td>Texto «Ingresando...», opacidad 50 %, sin cursor. Es el único caso en que el botón se deshabilita</td>
+</tr>
+</tbody>
+</table>
+<p>En el prototipo dura 1200 ms simulados. Los campos siguen editables.</p>
+<h2>3.8 Con el teclado abierto</h2>
+<p>Esta pantalla está fuera del <code>Layout</code>, así que no recibe el manejo de teclado
+que sí tiene el resto de la app. El manejo propio hace dos cosas:</p>
+<ol>
+<li><strong>Reserva al pie el alto del teclado</strong>, medido con <code>visualViewport</code>, y
+   vuelve a traer el campo enfocado.</li>
+<li><strong>Contrae el encabezado</strong>, en dos grados, decididos por el alto que queda
+   libre y no por modelo de teléfono:
+   - Con teclado: el logo se va (alto 0, opacidad 0, con transición de
+     180 ms) y el relleno de arriba baja de 64 a 10 px.
+   - Si además quedan menos de 460 px visibles: se va también el título.
+     Queda con alto 0 y sin opacidad, <strong>no</strong> con <code>display: none</code>, para que el
+     lector de pantalla lo siga anunciando.</li>
+</ol>
+<p><strong>No hay <code>mt-auto</code> en esta pantalla.</strong> Esa era la causa del defecto original:
+el enlace de registro iba empujado al borde de abajo del marco, que es
+exactamente donde aparece el teclado.</p>
+<h3>iPhone de 844 pt, teclado de 336 pt</h3>
+<p>El título se queda: quedan 508 px visibles, de sobra.</p>
+<p><img alt="Teclado abierto, campo enfocado" class="numerada" src="capturas-hu-login/t1-teclado-844-campo.png" /></p>
+<p><img alt="Teclado abierto, el botón por encima" class="numerada" src="capturas-hu-login/t2-teclado-844-boton.png" /></p>
+<h3>iPhone SE, 375 × 667, teclado de 260 pt</h3>
+<p>Quedan 407 px visibles: entra en modo compacto y el título se va.</p>
+<p><img alt="Teclado abierto en un iPhone SE" class="numerada" src="capturas-hu-login/t3-teclado-iphone-se.png" /></p>
+<h3>Lo medido</h3>
+<p>Distancia entre el borde de abajo de cada elemento y la línea donde empieza el
+teclado. Medido en el DOM, con el marco de teléfono desactivado para que el
+<code>zoom</code> sea 1.</p>
+<table>
+<thead>
+<tr>
+<th>Teléfono y estado</th>
+<th>Línea del teclado</th>
+<th>Botón</th>
+<th>«Regístrate aquí»</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>390 × 844, teclado abierto</td>
+<td>508</td>
+<td>159 px de aire</td>
+<td>118 px de aire</td>
+</tr>
+<tr>
+<td>390 × 844, teclado y aviso de fallo</td>
+<td>508</td>
+<td>75 px de aire</td>
+<td>34 px de aire</td>
+</tr>
+<tr>
+<td>375 × 667, teclado abierto</td>
+<td>407</td>
+<td>106 px de aire</td>
+<td>64 px de aire</td>
+</tr>
+<tr>
+<td>375 × 667, teclado y aviso de fallo</td>
+<td>407</td>
+<td>21 px de aire</td>
+<td>19 px por debajo</td>
+</tr>
+</tbody>
+</table>
+<div class="aviso"><p>⚠️ <strong>Un solo caso pide desplazar</strong>: un iPhone SE con el teclado abierto <strong>y</strong>
+un aviso de fallo en pantalla. Ahí el aviso y el botón se ven los dos, y el
+enlace de registro queda 19 px abajo de la línea. La pantalla se desplaza y se
+alcanza.</p></div>
+<p>Antes del rediseño, el botón quedaba a 64 px en un iPhone de 844 y a 51 px en
+un SE, y el enlace de registro quedaba cortado en los dos.</p>
+<hr />
+<h1>04 · Comportamiento</h1>
+<h2>4.1 Qué hace cada control</h2>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Campo de correo</td>
+<td>Teclado de correo y autocompletado <code>email</code></td>
+</tr>
+<tr>
+<td>Campo de contraseña</td>
+<td>Autocompletado <code>current-password</code></td>
+</tr>
+<tr>
+<td>Mostrar u ocultar</td>
+<td>Alterna el tipo del campo. No toca el valor</td>
+</tr>
+<tr>
+<td>¿Olvidaste tu contraseña?</td>
+<td>Va a <code>/forgot-password</code></td>
+</tr>
+<tr>
+<td>Iniciar sesión</td>
+<td>Valida; si pasa, simula el envío 1200 ms y va al Inicio</td>
+</tr>
+<tr>
+<td>Regístrate aquí</td>
+<td>Va a <code>/signup</code></td>
+</tr>
+</tbody>
+</table>
+<h2>4.2 El orden de la validación</h2>
+<ol>
+<li>Se limpia el aviso del intento anterior.</li>
+<li>Se valida el formulario: correo presente y con forma de correo,
+   contraseña presente. Si algo falta, aparecen los mensajes debajo de los
+   campos y <strong>no se envía nada</strong>.</li>
+<li>Si el formulario está completo, el botón pasa a «Ingresando...» por
+   1200 ms.</li>
+<li>Se clasifica el resultado: <strong>primero la conexión</strong>, después el escenario.</li>
+<li>Con fallo se muestra el aviso y se conserva todo lo escrito. Sin fallo se
+   va al Inicio.</li>
+</ol>
+<h2>4.3 Cómo se prueba cada estado</h2>
+<p>El escenario de fallo se pide por la URL. Sin parámetro, el acceso funciona y
+entra con cualquier correo y contraseña de formato válido: <strong>no hay
+credenciales de demostración escritas en ninguna parte.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Estado</th>
+<th>Cómo llegar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reposo</td>
+<td><code>/#/login</code></td>
+</tr>
+<tr>
+<td>Validación</td>
+<td><code>/#/login</code> y tocar «Iniciar sesión» con los campos vacíos</td>
+</tr>
+<tr>
+<td>Correo inválido</td>
+<td><code>/#/login</code>, escribir algo sin arroba y tocar «Iniciar sesión»</td>
+</tr>
+<tr>
+<td>Credenciales incorrectas</td>
+<td><code>/#/login?acceso=credenciales</code></td>
+</tr>
+<tr>
+<td>Conexión</td>
+<td><code>/#/login?acceso=conexion</code>, o poner el teléfono en modo avión</td>
+</tr>
+<tr>
+<td>Servicio</td>
+<td><code>/#/login?acceso=servicio</code></td>
+</tr>
+<tr>
+<td>Cuenta bloqueada</td>
+<td><code>/#/login?acceso=bloqueada</code></td>
+</tr>
+<tr>
+<td>Teclado abierto</td>
+<td><code>/#/login</code> y tocar un campo</td>
+</tr>
+</tbody>
+</table>
+<h2>4.4 Dónde vive cada cosa en el código</h2>
+<table>
+<thead>
+<tr>
+<th>Qué</th>
+<th>Archivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La pantalla</td>
+<td><code>src/app/pages/Login.tsx</code></td>
+</tr>
+<tr>
+<td>Los cuatro mensajes de fallo y la clasificación</td>
+<td><code>src/app/logic/acceso.ts</code></td>
+</tr>
+<tr>
+<td>El alto del teclado y el campo visible</td>
+<td><code>src/app/lib/campoVisibleConTeclado.ts</code></td>
+</tr>
+<tr>
+<td>Los tokens de color y tipografía</td>
+<td><code>src/styles/theme.css</code></td>
+</tr>
+<tr>
+<td>El degradado de acceso</td>
+<td><code>src/styles/theme.css</code>, <code>.auth-gradient</code></td>
+</tr>
+</tbody>
+</table>
+<p>Las capturas numeradas de este documento se vuelven a generar con
+<code>node docs/capturar-hu-login.mjs</code>, y los íconos con
+<code>node docs/iconos-login.mjs</code>. Las tres del teclado salen de
+<code>node docs/capturar-refinamiento.mjs E</code>.</p>
+<hr />
+<h1>05 · Qué falta cerrar</h1>
+<table>
+<thead>
+<tr>
+<th>Qué</th>
+<th>De quién depende</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>⚠️ <strong>El texto de «cuenta bloqueada»</strong> y los minutos reales del bloqueo</td>
+<td>Negocio</td>
+</tr>
+<tr>
+<td>⚠️ <strong>Confirmar que el backend informa el estado de cuenta bloqueada.</strong> La app no cuenta intentos ni bloquea a nadie, y no debe empezar a hacerlo</td>
+<td>Backend</td>
+</tr>
+<tr>
+<td><strong>Autenticación real</strong>, token y manejo de sesión. Hoy no hay nada de eso y la pantalla no guarda credenciales</td>
+<td>Backend</td>
+</tr>
+<tr>
+<td><strong>Si la app arranca en el acceso.</strong> Hoy la ruta raíz es el Inicio y al acceso se llega desde Bienvenida, Registro y Olvidé mi contraseña. Con la flecha de retroceso afuera, el camino Bienvenida → Acceso queda sin vuelta</td>
+<td>Producto</td>
+</tr>
+<tr>
+<td><strong>Llevar este sistema a las otras tres pantallas de acceso.</strong> Registro y Olvidé mi contraseña siguen con la hoja blanca y los campos de 38 px</td>
+<td>Diseño</td>
+</tr>
+<tr>
+<td><strong>La marca <code>Obligatorio*</code></strong> no llega a ninguna de las cuatro pantallas de acceso, que tienen campos obligatorios</td>
+<td>Diseño</td>
+</tr>
+<tr>
+<td><strong>Licencia y hosting de Helvetica Neue LT Std.</strong> Hoy se carga con <code>local()</code> y, si la máquina no la tiene, cae a Arial</td>
+<td>Negocio</td>
+</tr>
+</tbody>
+</table>
+<p><strong>La pérdida de sesión que se reportó no se pudo reproducir</strong> y no se tocó
+nada de sesión en esta ronda. En toda la app no hay un solo escuchador de
+<code>visibilitychange</code>, <code>blur</code> o <code>focus</code> que cierre la sesión al cambiar de app, y
+parte de ese reporte venía de una versión vieja publicada. Si vuelve a
+aparecer, hay que mirarlo con la versión actual a la vista: agregar una
+corrección a ciegas sería inventar una causa.</p>
+</main>
+</body>
+</html>

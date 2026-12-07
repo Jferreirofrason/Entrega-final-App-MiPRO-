@@ -97,6 +97,60 @@ corta que cualquier teléfono con el teclado abierto), el contenedor de la
 pantalla tiene 275 px de scroll y el botón "Iniciar sesión" queda dentro de la
 pantalla. Captura `E4_login_con_teclado.png`.
 
+**Segunda vuelta, 7 de diciembre: el rediseño.** La reserva del teclado alcanzó
+para el botón, pero no para todo. La pantalla seguía armada para llenar el alto
+del marco, y el enlace "¿No tienes cuenta? Regístrate aquí" iba empujado al
+borde de abajo con `mt-auto`, que es exactamente donde aparece el teclado. Julieta
+lo marcó con la pantalla de acceso del Banco General como referencia: ahí todo
+vive en la mitad de arriba y abajo no hay nada, así que el teclado no tapa nada.
+
+**La pantalla es una sola, de punta a punta.** El degradado de acceso es todo el
+fondo y el formulario va apoyado directo encima. No hay hoja blanca, ni tarjeta,
+ni esquinas redondeadas arriba. Esto fue pedido explícito, dos veces: con la hoja
+blanca sobre la franja oscura la pantalla se leía como un popup o un panel que
+sube, y lo que se quiere es la pantalla completa de una app de banco.
+
+Qué cambió, en concreto:
+
+- **No hay más `mt-auto`.** El contenido arranca arriba, termina donde termina y
+  lo que queda abajo es fondo vacío. Ahí entra el teclado.
+- **Campos blancos sobre el degradado**, de 48 px de alto (antes 38, que era una
+  desviación del `estiloInput` del sistema, de 44). Sin borde en reposo: el
+  borde se usa solo para el foco, en amarillo, y para el error, en rojo.
+- **Etiquetas en blanco** y enlaces secundarios en amarillo de marca. El amarillo
+  como texto está permitido acá porque el fondo es oscuro; sobre blanco sigue
+  prohibido y va `#8A7A00`.
+- **"¿Olvidaste tu contraseña?" alineado a la derecha, abajo del campo**, no en
+  la fila de la etiqueta.
+- **El aviso de fallo es un recuadro blanco** con una barra de 3 px a la
+  izquierda, roja si hay que revisar los campos y amarilla si no. Sobre el
+  degradado un fondo gris claro no se lee, y así no hubo que inventar un rojo
+  oscuro que no está en los tokens.
+- **Las etiquetas quedaron asociadas** con `htmlFor`/`id`, que antes no lo
+  estaban.
+- **Se sacó la flecha de volver.** Esta es la puerta de entrada: si abrís la app
+  sin sesión, lo primero que ves es este formulario, y atrás no hay nada a donde
+  volver. El encabezado quedó con el logo centrado y nada más. Las otras tres
+  pantallas de acceso (registro, olvido de contraseña) sí la conservan, porque de
+  ahí se vuelve acá. Pedido de Julieta el 7 de diciembre.
+
+**Dos grados de contracción con el teclado abierto**, y no se deciden por modelo
+de teléfono sino por el alto que queda libre, que es el dato real:
+
+1. **Siempre que hay teclado:** el logo se va (alto 0, opacidad 0, con
+   transición), el padding de arriba baja de 64 a 10 px y el formulario sube.
+2. **Si además quedan menos de 460 px visibles** (modo compacto, que es donde cae
+   un iPhone SE): se va también el saludo "Bienvenido de vuelta". Queda con alto
+   0 y sin opacidad, no con `display: none`, para que el lector de pantalla lo
+   siga anunciando.
+
+Nada de esto se resuelve con `min-height` ni con espacios vacíos: cambia el
+padding.
+
+**No se agregó** el banner de promoción que tiene la referencia del banco: no hay
+contenido de campaña aprobado y la app nunca muestra un espacio de negocio vacío
+ni inventado.
+
 ### 2.2 Login: mensajes de error
 
 **Estaba:** un solo final posible. Cualquier tropiezo se leía igual, y por eso
@@ -387,8 +441,10 @@ Todo medido sobre el recorrido, a 375 px de ancho, salvo donde se indica.
 | Qué se probó | Resultado |
 |---|---|
 | Login con el teclado abierto en contraseña | 275 px de scroll disponibles y botón dentro de la pantalla a 320 × 300 px |
-| Login con el teclado de iOS, iPhone de 844 pt (14/15/16) | Teclado de 336 pt: los dos campos y "Iniciar sesión" quedan completos arriba del teclado, el botón a **64 px** del borde. La app reserva 336 px al pie y la pantalla queda desplazable |
-| Login con el teclado de iOS, iPhone SE (375 × 667) | Teclado de 260 pt: acá el contenido **no entra**, la pantalla se desplaza sola y "Iniciar sesión" queda a **51 px** del teclado. Lo único que el teclado alcanza a cortar es el enlace "Regístrate aquí", que se alcanza desplazando |
+| Login con el teclado de iOS, iPhone de 844 pt (14/15/16) | Teclado de 336 pt, línea en 508. Entra todo, enlace de registro incluido, y el saludo se queda. "Iniciar sesión" termina en 349,2 (**159 px de aire**, antes del rediseño eran 64) y "Regístrate aquí" en 390,2 (118 px) |
+| Login con el teclado de iOS, iPhone SE (375 × 667) | Teclado de 260 pt, línea en 407. Modo compacto: el saludo se va. "Iniciar sesión" termina en 301,5 (**106 px de aire**, antes eran 51) y "Regístrate aquí" en 342,5 (64 px). Antes el registro quedaba cortado |
+| Login con el teclado y además un aviso de fallo, iPhone de 844 pt | Entra todo: aviso, botón en 433,2 (75 px de aire) y registro en 474,2 (34 px) |
+| Login con el teclado y además un aviso de fallo, iPhone SE | Único caso que todavía pide desplazar. Aviso en 315,5 y botón en 385,5, los dos a la vista (21 px de aire); el registro queda en 426,5, unos 19 px abajo de la línea |
 | Login, credenciales incorrectas | "Revisa tu correo y contraseña e inténtalo nuevamente." y los dos campos en rojo (`rgb(224, 82, 99)`) |
 | Login, servidor | "No pudimos iniciar sesión. Inténtalo nuevamente en unos minutos.", campos sin marcar (`rgb(208, 208, 208)`) |
 | Login, cuenta bloqueada | Su mensaje propio, campos sin marcar |
