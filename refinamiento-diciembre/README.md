@@ -1,8 +1,11 @@
 # Refinamiento de diciembre 2026 · App MiPRO
 
-Documentos de diseño de la ronda de refinamiento de diciembre. **Acá no hay
-código de la app**: el prototipo de esta ronda es una copia independiente del
-que está en [`../app/`](../app), con su propio deploy.
+Los documentos de diseño de la ronda de refinamiento de diciembre, y el
+código del prototipo con el que se armaron, en [`prototipo/`](prototipo).
+
+⚠️ **`prototipo/` no es [`../app/`](../app).** Son dos copias independientes,
+con su propio deploy cada una: `prototipo/` es el de esta ronda y `../app/` es
+el original, que acá no se tocó.
 
 | | |
 |---|---|
@@ -28,6 +31,7 @@ pantalla, fijate en cuál de los dos estás.
 | `capturas-hu-catalogo/` | Las 8 capturas numeradas del documento de catálogo, y la lámina de íconos |
 | `capturas-refinamiento-2026-12-03/` | Las 34 capturas de toda la ronda, a 390 px |
 | `scripts/` | Lo que rehace todo esto: los íconos, las capturas y el PDF |
+| `prototipo/` | **El código del prototipo de esta ronda**, sin `node_modules/`, sin `dist/` y sin la vinculación de Vercel. Cómo levantarlo y qué mirar primero está en `prototipo/LEEME.md` |
 
 ## Los íconos
 
@@ -47,8 +51,9 @@ el `LICENCIA.txt` de cada carpeta.
 ## Cómo se rehace
 
 Los scripts esperan estar en la carpeta `docs/` del proyecto, con sus
-`node_modules` instalados. No corren desde acá tal cual: están para que se
-vea cómo se generó cada cosa y para volver a correrlos en el proyecto.
+`node_modules` instalados. Para correrlos de verdad: copiarlos a
+`prototipo/docs/`, hacer `npm install` en `prototipo/` y levantar el servidor
+de desarrollo. Acá están para que se vea cómo se generó cada cosa.
 
 ```
 node docs/iconos-login.mjs           # los 3 íconos del acceso y su lámina
