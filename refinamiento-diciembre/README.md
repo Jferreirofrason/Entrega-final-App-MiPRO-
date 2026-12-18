@@ -26,6 +26,7 @@ pantalla, fijate en cuál de los dos estás.
 | `hu-catalogo-navegacion-handoff.md` · `.html` | El mismo documento, en fuente y en web |
 | `refinamiento-diciembre.md` | Entrega de toda la ronda: qué cambió en cada pantalla, qué está simulado, qué decisiones quedan abiertas y cómo recorrer la demostración |
 | `iconos-login/` | Los 3 íconos de la pantalla de acceso, un SVG por archivo, más la versión con la medida y el color exactos en `uso/` |
+| `fuentes/` | **Bebas Neue**, la tipografía de títulos, en `.woff2` y `.ttf`, con su licencia. Helvetica Neue LT Std no está: es paga y no puede redistribuirse |
 | `capturas-hu-login/` | Las 10 capturas numeradas del documento de acceso, las 3 con el teclado de iOS encima, y la lámina de íconos |
 | `iconos-catalogo/` | Los 19 íconos del catálogo, un SVG por archivo, más la versión con el sello negro en `sello/` |
 | `capturas-hu-catalogo/` | Las 8 capturas numeradas del documento de catálogo, y la lámina de íconos |
@@ -47,6 +48,25 @@ se pide por su número, no por su descripción.
 
 Los dibujos son de [lucide](https://lucide.dev), licencia ISC, que viaja en
 el `LICENCIA.txt` de cada carpeta.
+
+## Las fuentes
+
+En [`fuentes/`](fuentes), y también dentro del prototipo, en
+`prototipo/public/fonts/`.
+
+- **Bebas Neue**, la de títulos, **está**. Licencia SIL Open Font License 1.1,
+  que permite distribuirla con el proyecto. Dos `.woff2` para la web y un
+  `.ttf` para diseño.
+- **Helvetica Neue LT Std**, la de interfaz y cuerpo, **no está y no puede
+  estar todavía**. Es de Monotype, es paga y su licencia no permite
+  redistribuir los archivos. Hasta que se compre, la app usa la copia que
+  tenga instalada la máquina y, si no hay ninguna, Arial. Las medidas
+  tipográficas de los documentos se tomaron con Helvetica Neue presente.
+
+El prototipo ya tiene escritas las declaraciones `@font-face` de los cuatro
+pesos de Helvetica que usa la app. Cuando la licencia esté, alcanza con dejar
+los archivos en su carpeta y descomentar una línea por peso. El detalle está
+en [`fuentes/README.md`](fuentes/README.md).
 
 ## Cómo se rehace
 

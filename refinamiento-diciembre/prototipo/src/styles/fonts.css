@@ -1,19 +1,87 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
+/* Carga de las dos familias de la app.
+   Los archivos viven en public/fonts/ y se sirven desde la raiz del sitio,
+   asi que las rutas de abajo empiezan con /fonts/. Ver public/fonts/LEEME.md. */
 
-/* Bebas Neue for Headers */
+/* ---------------------------------------------------------------------------
+   Bebas Neue. Titulos, siempre en caja alta.
+   Esta en el repositorio: licencia SIL Open Font License 1.1, que permite
+   distribuirla con el proyecto. Antes se pedia al CDN de Google Fonts; ahora
+   se sirve desde el propio dominio, para que la app no dependa de un tercero
+   y para que el titulo no parpadee mientras llega la fuente.
+   --------------------------------------------------------------------------- */
 
-/* Helvetica Neue alternatives - using system fonts as Helvetica Neue requires licensing */
-/* Using a combination of Arial and San Francisco (system fonts) which closely match Helvetica Neue */
+/* Latin extendido: va primero para que gane sobre el subconjunto basico
+   en los pocos glifos que comparten. */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/bebas-neue/BebasNeue-Regular-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Latin basico: cubre el castellano completo, acentos y la enie incluidos. */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/bebas-neue/BebasNeue-Regular.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------------------------------------------------------------------------
+   Helvetica Neue LT Std. Interfaz y cuerpo de texto.
+   Es de Monotype y es paga: sus archivos NO pueden guardarse en el
+   repositorio sin la licencia correspondiente. Mientras tanto se usa la copia
+   que tenga instalada la maquina y, si no hay ninguna, Arial.
+
+   Cuando se compre la licencia: dejar los cuatro .woff2 en
+   public/fonts/helvetica-neue-lt-std/ con los nombres que estan comentados
+   abajo y descomentar su linea src. No hace falta tocar ningun componente.
+   --------------------------------------------------------------------------- */
+
 @font-face {
   font-family: 'Helvetica Neue LT Std';
-  src: local('Helvetica Neue'), local('HelveticaNeue'), local('Arial');
-  font-weight: 400;
   font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Helvetica Neue'), local('HelveticaNeue'), local('Helvetica');
+  /* src: url('/fonts/helvetica-neue-lt-std/HelveticaNeueLTStd-Roman.woff2') format('woff2'),
+       local('Helvetica Neue'), local('HelveticaNeue'), local('Helvetica'); */
 }
 
 @font-face {
   font-family: 'Helvetica Neue LT Std';
-  src: local('Helvetica Neue Medium'), local('HelveticaNeue-Medium'), local('Arial');
-  font-weight: 500;
   font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local('Helvetica Neue Medium'), local('HelveticaNeue-Medium'), local('Helvetica');
+  /* src: url('/fonts/helvetica-neue-lt-std/HelveticaNeueLTStd-Medium.woff2') format('woff2'),
+       local('Helvetica Neue Medium'), local('HelveticaNeue-Medium'); */
+}
+
+@font-face {
+  font-family: 'Helvetica Neue LT Std';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Helvetica Neue Medium'), local('HelveticaNeue-Medium'), local('Helvetica');
+  /* src: url('/fonts/helvetica-neue-lt-std/HelveticaNeueLTStd-Bold.woff2') format('woff2'),
+       local('Helvetica Neue Bold'), local('HelveticaNeue-Bold'); */
+}
+
+@font-face {
+  font-family: 'Helvetica Neue LT Std';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Helvetica Neue Bold'), local('HelveticaNeue-Bold'), local('Helvetica');
+  /* src: url('/fonts/helvetica-neue-lt-std/HelveticaNeueLTStd-Bold.woff2') format('woff2'),
+       local('Helvetica Neue Bold'), local('HelveticaNeue-Bold'); */
 }

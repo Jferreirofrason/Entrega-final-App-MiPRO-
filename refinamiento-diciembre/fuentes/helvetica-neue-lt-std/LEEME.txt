@@ -1,0 +1,7 @@
+Esta carpeta está vacía a propósito.
+
+Helvetica Neue LT Std es de Monotype y es paga: sus archivos no pueden
+guardarse en el repositorio sin la licencia correspondiente.
+
+Cuando se compre, dejar acá los tres .woff2 con los nombres que indica
+../LEEME.md y descomentar las líneas src de src/styles/fonts.css.
